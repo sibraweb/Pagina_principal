@@ -398,7 +398,7 @@ var DEF={q:8000,Llib:2.8,ap:20,ld:100,lim:'300',esp:'pp2',CD:'1',temp:'0',Edef:'
 function fmt(v,nd){if(!isFinite(v))return '—';nd=(nd==null)?2:nd;return v.toLocaleString('es-AR',{minimumFractionDigits:nd,maximumFractionDigits:nd});}
 function f0(v){return fmt(v,0);}function f1(v){return fmt(v,1);}function f2(v){return fmt(v,2);}function f3(v){return fmt(v,3);}
 function nb(lbl,k,cx){return '<button class="nb'+(cx?' cx':'')+'" onclick="openModal(\''+k+'\')">'+lbl+'</button>';}
-function FM(lbl,eq,res,refs){return '<div class="fm"><div class="fm-lbl">'+lbl+(refs||'')+'</div><div>'+eq+'</div>'+(res!=null?'<div class="fm-res">'+res+'</div>':'')+'</div>';}
+function FM(lbl,eq,res,refs){return '<div class="fm"><div class="fm-lbl"><span>'+lbl+(refs||'')+'</span></div><div>'+eq+'</div>'+(res!=null?'<div class="fm-res">'+res+'</div>':'')+'</div>';}
 function VR(ok,expr,val){var c=ok?'ok':'fail';return '<div class="vr '+c+'"><span class="vb '+c+'">'+(ok?'VERIFICA':'NO VERIFICA')+'</span><span class="vr-txt">'+expr+'</span><span class="vr-val">'+val+'</span></div>';}
 function NOTA(h,c){return '<div class="nota'+(c?' '+c:'')+'">'+h+'</div>';}
 function H4(t){return '<div class="h4">'+t+'</div>';}

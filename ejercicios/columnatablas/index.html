@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Columna de tablas adosadas abulonadas — CIRSOC 601·2016 | Sibratech</title>
+<meta name="description" content="Ejercicio interactivo: columna compuesta por tablas adosadas unidas con bulones. Pandeo en las dos direcciones, riostras, longitud efectiva, corte efectivo y fuerza en los bulones según CIRSOC 601-2016, art. 3.3.2.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --red:#E10600; --red-bg:#fff0f0; --red-dk:#b80400;
+  --ok:#1a7f40; --ok-bg:#eafaf1; --fail:#c0392b; --fail-bg:#fdecea;
+  --blue:#1a5fa8; --blue-bg:#eaf1fb; --grey:#f4f4f6; --border:#dde1e7;
+  --text:#1a1a1a; --text2:#555; --sidebar-w:300px;
+  --wood:#e6cfa3; --wood2:#d9bb85; --woodl:#8a6a3a; --bolt:#2b2f36; --steel:#b5bcc3;
+  --font-head:'Jost','Century Gothic',system-ui,sans-serif; --font-body:'Jost','Century Gothic',system-ui,sans-serif; --font-mono:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-body);background:#f0f2f5;color:var(--text);font-size:13px}
+h1,h2,h3,h4,h5{font-family:var(--font-head)}
+input,select,button{font-family:inherit;font-size:12px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:#1a1a1a;color:#f0f0f0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#444 #1a1a1a}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid #2a2a2a;display:flex;align-items:center;gap:10px;text-decoration:none}
+.mosaic{display:grid;grid-template-columns:repeat(3,10px);grid-template-rows:repeat(3,10px);gap:2px;flex-shrink:0}
+.mosaic span{display:block}
+.sb-logo .logo-text{line-height:1.15}
+.sb-logo .logo-text b{font-family:var(--font-head);font-size:16px;font-weight:700;letter-spacing:.02em;color:#fff;display:block}
+.sb-logo .logo-text b em{color:var(--red);font-style:normal}
+.sb-logo .logo-text small{display:block;font-size:6px;letter-spacing:.44em;color:#9AA0A0;margin:1px 0 4px}
+.sb-logo .logo-text span{font-size:9px;color:#aaa;letter-spacing:.5px}
+.sb-section{padding:12px 14px 10px;border-bottom:1px solid #252525}
+.sb-section-title{font-family:var(--font-head);font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#888;margin-bottom:8px}
+.sb-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.sb-row label{font-size:11px;color:#aaa;min-width:92px;flex-shrink:0}
+.sb-row input,.sb-row select,.sb-two input,.sb-two select,.sb-three input{flex:1;width:100%;background:#2a2a2a;border:1px solid #3a3a3a;color:#f0f0f0;border-radius:4px;padding:5px 8px;outline:none;min-width:0}
+.sb-row input:focus,.sb-row select:focus,.sb-two input:focus,.sb-two select:focus,.sb-three input:focus{border-color:var(--red)}
+input[type=number]{text-align:right}
+select option{background:#2a2a2a}
+.sb-two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.sb-three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:6px}
+.sb-two label,.sb-three label{font-size:10px;color:#aaa;display:block;margin-bottom:2px}
+.chip-row{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:6px}
+.pchip{font-family:var(--font-head);font-size:10px;font-weight:600;background:#2a2a2a;border:1.5px solid #3a3a3a;border-radius:5px;padding:3px 7px;cursor:pointer;color:#ccc;line-height:1.2;transition:all .12s}
+.pchip .pp{display:block;font-size:8px;font-weight:400;color:#888;font-family:var(--font-mono)}
+.pchip:hover{border-color:#888;color:#fff}
+.pchip.sel{background:var(--red);border-color:var(--red);color:#fff}
+.pchip.sel .pp{color:rgba(255,255,255,.75)}
+.chip-lbl{font-size:10px;color:#bbb;margin:2px 0 4px}
+.info-box{background:#111;border:1px solid #2a2a2a;border-radius:5px;padding:7px 9px;font-family:var(--font-mono);font-size:9.5px;color:#aaa;line-height:1.55;margin-bottom:6px}
+.info-box strong{color:#e8c060}
+.sb-note{background:#111;border:1px solid #2a2a2a;color:#999;font-size:10px;border-radius:5px;padding:6px 9px;line-height:1.45}
+.btn-calc{width:100%;background:var(--red);color:#fff;border:none;border-radius:6px;padding:10px;font-family:var(--font-head);font-size:12px;font-weight:700;letter-spacing:.5px;cursor:pointer}
+.btn-calc:hover{background:var(--red-dk)}
+.btn-sec{width:100%;margin-top:6px;background:#2a2a2a;color:#ddd;border:1px solid #3a3a3a;border-radius:6px;padding:8px;font-family:var(--font-head);font-size:11px;font-weight:600;cursor:pointer}
+.btn-sec:hover{border-color:#888}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:#fff;border-bottom:3px solid var(--red);padding:14px 24px 12px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.topbar h1{font-size:17px;font-weight:800}
+.topbar h1 span{color:var(--red)}
+.topbar .sub{font-size:11px;color:#888;letter-spacing:.3px;margin-top:1px}
+.topbar .badge{margin-left:auto;background:var(--grey);border:1px solid var(--border);border-radius:5px;padding:5px 12px;font-size:10px;font-weight:700;color:#555;letter-spacing:.5px}
+.topbar a.back{font-size:10px;font-weight:700;color:var(--red);text-decoration:none;letter-spacing:.4px}
+.tabs{display:flex;gap:0;background:#fff;border-bottom:1px solid var(--border);padding:0 24px;position:sticky;top:0;z-index:5;overflow-x:auto}
+.tabs button{background:none;border:none;border-bottom:3px solid transparent;padding:11px 14px;font-family:var(--font-head);font-size:11.5px;font-weight:700;color:#777;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--red);border-bottom-color:var(--red)}
+.tab-pane{padding:20px 24px 40px;display:none}
+.tab-pane.on{display:block}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 24px;padding-top:18px}
+.kpi{border-radius:8px;padding:12px 14px;border:1px solid var(--border);background:#fff;cursor:pointer}
+.kpi.ok{background:#f0fbf4;border-color:#a0d8b4}
+.kpi.no{background:#fff5f5;border-color:#f5c0c0}
+.kpi-val{font-size:17px;font-weight:700}
+.kpi-lbl{font-size:10px;color:var(--text2);margin-top:2px}
+.card{background:#fff;border-radius:8px;border:1px solid var(--border);margin-bottom:16px;overflow:hidden}
+.card-head{padding:11px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--grey);flex-wrap:wrap}
+.card-head h3{font-size:12.5px;font-weight:700;letter-spacing:.2px}
+.card-head .refs{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.card-body{padding:14px 16px}
+.enun p{font-size:12.5px;line-height:1.6;margin:0 0 6px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+th{background:var(--grey);font-size:10px;font-weight:700;letter-spacing:.3px;padding:6px 8px;text-align:left;border-bottom:2px solid var(--border);color:var(--text2)}
+td{padding:5px 8px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+td.hi{font-family:var(--font-mono);font-weight:600}
+td.okc{color:var(--ok);font-weight:700}
+td.noc{color:var(--fail);font-weight:700}
+tr.gov td{background:#fff8e6;font-weight:700}
+tr.sel td{background:#eef6ff}
+.fm{background:var(--grey);border-left:3px solid var(--red);border-radius:0 5px 5px 0;padding:8px 12px;margin:7px 0;font-family:var(--font-mono);font-size:11.5px;line-height:1.7;overflow-x:auto}
+.fm-lbl{font-family:var(--font-head);font-size:10px;font-weight:700;color:var(--text2);margin-bottom:3px;text-transform:uppercase;letter-spacing:.3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fm-res{color:var(--red);font-weight:700;margin-top:2px;font-size:12px}
+.vr{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:6px;margin:6px 0;font-size:11.5px;flex-wrap:wrap}
+.vr.ok{background:var(--ok-bg)}.vr.fail{background:var(--fail-bg)}
+.vb{font-size:10px;font-weight:700;letter-spacing:.5px;padding:3px 8px;border-radius:4px;flex-shrink:0}
+.vb.ok{background:var(--ok);color:#fff}.vb.fail{background:var(--fail);color:#fff}
+.vr-txt{font-family:var(--font-mono);font-size:11px;flex:1}
+.vr-val{font-family:var(--font-mono);font-weight:600;font-size:11.5px;margin-left:auto}
+.nota{background:#f8f9fb;border:1px solid var(--border);border-radius:5px;padding:7px 10px;margin:6px 0;font-size:11.5px;color:var(--text2);line-height:1.55}
+.nota.blue{background:var(--blue-bg);border-color:#b8d0f0;color:#1a3a6a}
+.nota.warn{background:#fffbea;border-color:#e8d060;color:#6a4a00}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.flow{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.flow li{background:var(--grey);border-radius:6px;padding:8px 10px;font-size:11.5px;display:flex;gap:8px;align-items:flex-start}
+.flow b{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:10.5px}
+.bars .br{display:grid;grid-template-columns:44px 1fr 120px;gap:8px;align-items:center;font-size:11.5px;padding:2px 0}
+.bars .bt{height:12px;background:#f0f0f0;border-radius:2px;overflow:hidden}
+.bars .bf{display:block;height:100%;background:#b9bec4}
+.bars .br.g .bf{background:var(--red)}
+.bars .bv{font-family:var(--font-mono);text-align:right}
+.bars .br.g .bv{font-weight:700}
+.summ{background:#fff;border-radius:8px;border:2px solid var(--red);overflow:hidden}
+.summ h3{background:var(--red);color:#fff;font-size:12px;font-weight:700;letter-spacing:.5px;padding:10px 16px}
+.summ table{margin:0}
+.summ td,.summ th{padding:8px 12px}
+.drawing{overflow-x:auto;padding:4px 0}
+.drawing svg{display:block;width:100%;height:auto;min-width:640px}
+svg text{font-family:var(--font-mono)}
+.nb{display:inline-flex;align-items:center;background:var(--blue-bg);border:1px solid #b8d0f0;border-radius:4px;padding:1px 7px;font-family:var(--font-head);font-size:9.5px;font-weight:700;color:var(--blue);cursor:pointer;white-space:nowrap;transition:all .12s;text-transform:none;letter-spacing:0}
+.nb:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.nb.cx{background:#f3f0fa;border-color:#d4c8ee;color:#5a3f9e}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-box{background:#fff;border-radius:10px;width:min(700px,94vw);max-height:88vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.modal-hdr{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff}
+.modal-hdr .mbadge{background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:4px;white-space:nowrap}
+.modal-hdr .mtitle{font-size:14px;font-weight:700}
+.modal-hdr button{margin-left:auto;background:none;border:none;cursor:pointer;font-size:20px;color:#888;line-height:1}
+.modal-content{padding:16px 18px;font-size:12.5px;line-height:1.6}
+.modal-content p{margin:0 0 8px}
+.modal-form{background:#f4f6f9;border-radius:5px;padding:10px 14px;font-family:var(--font-mono);font-size:11px;white-space:pre-wrap;margin:10px 0;border-left:3px solid var(--blue)}
+.modal-note{background:#fffce8;border:1px solid #e8d870;border-radius:5px;padding:8px 12px;margin:10px 0;font-size:11.5px;color:#5a4800}
+.modal-table{border-collapse:collapse;width:100%;font-size:11.5px;margin:10px 0}
+.modal-table th,.modal-table td{border:1px solid var(--border);padding:4px 7px}
+.modal-src{font-size:11px;color:#777;border-top:1px solid var(--border);padding-top:8px;margin-top:10px}
+.modal-src a{color:var(--blue)}
+@media(max-width:900px){.app{flex-direction:column}.sidebar{width:100%;min-width:0;height:auto;position:static}.kpi-row{grid-template-columns:repeat(2,1fr)}.grid2,.flow{grid-template-columns:1fr 1fr}}
+@media print{.sidebar,.tabs,.btn-calc{display:none}.tab-pane{display:block!important}body{background:#fff}.card{break-inside:avoid}}
+
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin:2px 0 8px;flex-wrap:wrap}
+.seg button{background:#fff;border:none;border-right:1px solid var(--border);padding:7px 12px;font-family:var(--font-head);font-size:10.5px;font-weight:700;color:#555;cursor:pointer}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--red);color:#fff}
+.slider-row{display:flex;align-items:center;gap:10px;margin:4px 0 10px;flex-wrap:wrap;font-size:11.5px}
+.slider-row input[type=range]{flex:1;min-width:200px;accent-color:var(--red)}
+.slider-row .sv{font-family:var(--font-mono);font-weight:600;min-width:190px}
+.cmp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.cmp>div{border:1px solid var(--border);border-radius:6px;padding:8px 10px;background:#fff}
+.cmp .l{font-size:9px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px}
+.cmp .v{font-family:var(--font-mono);font-size:14px;font-weight:700;margin-top:2px}
+.cmp .r{font-size:10.5px;color:var(--text2)}
+.cmp .on{outline:2px solid var(--red)}
+.pb-toggle{display:flex;align-items:center;gap:6px;margin:2px 0 6px;font-size:10.5px;color:#ccc}
+.pb-toggle input{accent-color:var(--red)}
+.drawing svg.tall{min-width:0}
+.dgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:start}
+.dgrid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:start}
+@media(max-width:900px){.cmp{grid-template-columns:repeat(2,1fr)}.dgrid,.dgrid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal-box">
+    <div class="modal-hdr"><span class="mbadge" id="m-badge"></span><span class="mtitle" id="m-title"></span><button onclick="closeModalDirect()" aria-label="Cerrar">✕</button></div>
+    <div class="modal-content" id="m-body"></div>
+  </div>
+</div>
+
+<div class="app">
+<aside class="sidebar">
+  <a class="sb-logo" href="../../cursos-charlas/metalica-madera/" title="Sibratech Group — volver al curso">
+    <div class="mosaic"><span style="background:#E10600"></span><span style="background:#E10600"></span><span style="background:#f0f0f0"></span><span style="background:#E10600"></span><span style="background:#f0f0f0"></span><span style="background:#9AA0A0"></span><span style="background:#f0f0f0"></span><span style="background:#9AA0A0"></span><span style="background:#9AA0A0"></span></div>
+    <div class="logo-text"><b><em>SIBRA</em>TECH</b><small>GROUP</small><span>CIRSOC 601 · 2016 · Suplementos 2020</span></div>
+  </a>
+
+  <div class="sb-section">
+    <div class="sb-section-title">Carga y servicio</div>
+    <div class="sb-row"><label>P (N)</label><input type="number" id="P" value="60000" step="1000" min="100"></div>
+    <div class="sb-row"><label>Longitud l (mm)</label><input type="number" id="L" value="4000" step="50" min="300"></div>
+    <div class="sb-row"><label>C<sub>D</sub> (duración)</label>
+      <select id="CD"><option value="0.9">0,90 · permanente</option><option value="1" selected>1,00 · sobrecarga de uso</option><option value="1.15">1,15 · 2 meses</option><option value="1.25">1,25 · 7 días</option><option value="1.6">1,60 · viento / sismo</option></select></div>
+    <div class="sb-row"><label>Temperatura</label>
+      <select id="temp"><option value="0" selected>T ≤ 40 °C</option><option value="1">40 °C &lt; T ≤ 52 °C</option></select></div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-title">Madera</div>
+    <div class="sb-row"><label>Especie / clase</label>
+      <select id="esp">
+        <option value="eg1">Eucalipto grandis · clase 1</option>
+        <option value="eg2" selected>Eucalipto grandis · clase 2</option>
+        <option value="eg3">Eucalipto grandis · clase 3</option>
+        <option value="pp1">Pino paraná · clase 1</option>
+        <option value="pp2">Pino paraná · clase 2</option>
+        <option value="pp3">Pino paraná · clase 3</option>
+        <option value="pt1">Pino taeda/elliotti · clase 1</option>
+        <option value="cus">Personalizado</option>
+      </select></div>
+    <div class="sb-three">
+      <div><label>Fc</label><input type="number" id="Fc" step="0.1"></div>
+      <div><label>Emín</label><input type="number" id="Emin" step="100"></div>
+      <div><label>E</label><input type="number" id="E" step="100"></div>
+      <div><label>G</label><input type="number" id="G" step="0.01"></div>
+      <div><label>Tipo</label><select id="lat" style="padding:5px 4px"><option value="1">Latifol.</option><option value="0">Conífera</option></select></div>
+    </div>
+    <div class="sb-note">N/mm². El tipo (latifoliada / conífera) fija la distancia de los bulones al extremo.</div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-title">Sección</div>
+    <div class="chip-lbl">Cantidad de tablas</div><div class="chip-row" id="ch-n"></div>
+    <div class="sb-two">
+      <div><label>Espesor t (mm)</label><input type="number" id="t" value="35" step="1" min="10"></div>
+      <div><label>Ancho d₁ (mm)</label><input type="number" id="d1" value="150" step="5" min="20"></div>
+    </div>
+    <div class="sb-row"><label>Juntas paralelas a</label><select id="ax"><option value="X" selected>eje X</option><option value="Y">eje Y</option></select></div>
+    <div id="secInfo" class="info-box"></div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-title">Vínculos y riostra</div>
+    <div class="sb-two">
+      <div><label>Base</label><select id="vb"><option value="E" selected>Empotrada</option><option value="A">Articulada</option></select></div>
+      <div><label>Cabeza</label><select id="vt"><option value="A" selected>Articulada</option><option value="E">Empotrada</option><option value="G">Giro impedido, se desplaza</option><option value="L">Libre</option></select></div>
+    </div>
+    <label class="pb-toggle"><input type="checkbox" id="br"> Riostra intermedia</label>
+    <div class="sb-two">
+      <div><label>Altura a (mm)</label><input type="number" id="ba" value="2000" step="50" min="50"></div>
+      <div><label>Impide pandeo alrededor de</label><select id="bax"><option value="X" selected>eje X</option><option value="Y">eje Y</option></select></div>
+    </div>
+    <div id="vinInfo" class="info-box"></div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-title">Bulones F-24</div>
+    <div class="chip-lbl">Diámetro D (mm)</div><div class="chip-row" id="ch-D"></div>
+    <div class="sb-two">
+      <div><label>Filas de bulones</label><input type="number" id="rows" value="2" min="1" max="5" step="1"></div>
+      <div><label>Sep. en la fila l<sub>b</sub> (mm)</label><input type="number" id="lb" value="185" step="5" min="10"></div>
+    </div>
+    <div class="sb-two">
+      <div><label>Dist. al borde (mm)</label><input type="number" id="eb" value="35" step="1" min="5"></div>
+      <div><label>Dist. al extremo (mm)</label><input type="number" id="ee" value="45" step="1" min="5"></div>
+    </div>
+    <div id="bolInfo" class="info-box"></div>
+  </div>
+
+  <div class="sb-section">
+    <button class="btn-calc" onclick="recalc()">⟳ Recalcular todo</button>
+    <button class="btn-sec" onclick="resetAll()">↺ Volver a los datos del ejercicio</button>
+    <button class="btn-sec" onclick="window.print()">⎙ Imprimir / PDF</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1>Columna de <span>tablas adosadas</span> abulonadas</h1>
+      <div class="sub">Memoria de cálculo interactiva · Estructuras de Madera · Ejercicio N° 12</div>
+    </div>
+    <a class="back" href="../../cursos-charlas/metalica-madera/">← Volver al curso</a>
+    <div class="badge">CIRSOC 601 · 2016</div>
+  </div>
+  <div class="kpi-row" id="kpi"></div>
+  <div style="padding:18px 24px 40px">
+    <div class="card"><div class="card-head"><h3>Enunciado</h3></div><div class="card-body enun" id="c0"></div></div>
+
+    <div class="card" id="demo">
+      <div class="card-head"><h3>0. Cómo se deforman las tablas: sueltas, abulonadas o pieza única</h3>
+        <span class="refs"><button class="nb" onclick="openModal('A332')">Art. 3.3.2</button><button class="nb" onclick="openModal('A825')">Art. 8.2.5</button><button class="nb cx" onclick="openModal('GAM')">Método γ</button></span></div>
+      <div class="card-body">
+        <div class="seg" id="demoSeg">
+          <button data-m="free">Tablas sueltas, sin fricción</button>
+          <button data-m="bolt">Con los bulones del ejercicio</button>
+          <button data-m="rig">Unión rígida (pieza única)</button>
+        </div>
+        <div class="slider-row"><span>Separación entre bulones s:</span><input type="range" id="sl" min="0" max="1000" step="1" value="500"><span class="sv" id="slv"></span></div>
+        <div class="dgrid"><div class="drawing" id="demoSvg"></div><div class="drawing" id="demoV"></div></div>
+        <div class="cmp" id="demoCmp"></div>
+        <div id="demoTxt"></div>
+      </div>
+    </div>
+
+    <div class="card"><div class="card-head"><h3>1. Sección, ejes, vínculos y longitudes de pandeo</h3><span class="refs"><button class="nb" onclick="openModal('T331')">Tabla 3.3.1-1</button><button class="nb" onclick="openModal('F332')">Fig. 3.3.2-1</button><button class="nb cx" onclick="openModal('RIO')">Riostras</button></span></div><div class="card-body" id="c1"></div></div>
+    <div class="card"><div class="card-head"><h3>2. Valores de diseño</h3><span class="refs"><button class="nb" onclick="openModal('S112')">Tabla S.1.1.2-1</button><button class="nb" onclick="openModal('T431')">Tabla 4.3-1</button></span></div><div class="card-body" id="c2"></div></div>
+    <div class="card"><div class="card-head"><h3>3. Factor de estabilidad C<sub>P</sub> en las dos direcciones</h3><span class="refs"><button class="nb" onclick="openModal('A332')">Art. 3.3.2</button><button class="nb" onclick="openModal('E3321')">Expr. 3.3.2-1</button></span></div><div class="card-body" id="c3"></div></div>
+    <div class="card"><div class="card-head"><h3>4. Compresión: tensión de trabajo</h3><span class="refs"><button class="nb" onclick="openModal('A33')">Art. 3.3</button></span></div><div class="card-body" id="c4"></div></div>
+    <div class="card"><div class="card-head"><h3>5. Geometría de la unión abulonada</h3><span class="refs"><button class="nb" onclick="openModal('REQ')">Art. 3.3.2 · requerimientos</button></span></div><div class="card-body" id="c5"></div></div>
+    <div class="card"><div class="card-head"><h3>6. Corte efectivo y fuerza en cada bulón</h3><span class="refs"><button class="nb" onclick="openModal('E3322')">Expr. 3.3.2-2</button><button class="nb" onclick="openModal('COL')">Collignon</button></span></div><div class="card-body" id="c6"></div></div>
+    <div class="card"><div class="card-head"><h3>7. Resistencia lateral del bulón</h3><span class="refs"><button class="nb" onclick="openModal('T8211')">Tabla 8.2.1.1-1</button><button class="nb" onclick="openModal('T8212')">Tabla 8.2.1.1-2</button><button class="nb" onclick="openModal('S41')">Supl. 4</button></span></div><div class="card-body" id="c7"></div></div>
+    <div class="card"><div class="card-head"><h3>8. Verificación de la unión y soluciones</h3></div><div class="card-body" id="c8"></div></div>
+    <div class="summ" id="summ"></div>
+    <div class="nota" style="margin-top:14px">Material didáctico de la cátedra. Los botones azules abren un resumen del artículo o tabla del <b>Reglamento CIRSOC 601-2016</b> o de sus <b>Suplementos (edición 2020)</b> con el enlace a la página del PDF oficial de INTI. Los violetas son criterios complementarios que el reglamento no trata. Los dibujos son esquemas propios.</div>
+  </div>
+</main>
+</div>
+
+<script>
+// ================================================================
+// REFERENCIAS
+// ================================================================
+var R_WEB='https://www.inti.gob.ar/assets/uploads/files/cirsoc/aprobados%20en%202016/CIRSOC601-completo.pdf';
+var S_WEB='https://www.inti.gob.ar/assets/uploads/files/cirsoc/area600/Suplementos%20del%20CIRSOC%20601-2020.pdf';
+function srcR(p){return '<div class="modal-src">Reglamento CIRSOC 601-2016 · <a href="'+R_WEB+'#page='+p+'" target="_blank" rel="noopener">abrir el PDF oficial en la pág. '+p+'</a></div>';}
+function srcS(p){return '<div class="modal-src">Suplementos CIRSOC 601, edición 2020 · <a href="'+S_WEB+'#page='+p+'" target="_blank" rel="noopener">abrir el PDF oficial en la pág. '+p+'</a></div>';}
+var NORMAS={
+ S112:{badge:'Suplemento 1',title:'Valores de diseño de referencia',body:
+  '<table class="modal-table"><tr><th>Especie y clase</th><th>Fc</th><th>E</th><th>Emín</th><th>G</th><th>Tipo</th></tr>'+
+  '<tr><td>Eucalipto grandis 1 (S.1.1.2-1)</td><td>7,2</td><td>12000</td><td>5100</td><td>0,40</td><td>latifoliada</td></tr>'+
+  '<tr><td>Eucalipto grandis 2</td><td>6,6</td><td>10800</td><td>4600</td><td>0,40</td><td>latifoliada</td></tr>'+
+  '<tr><td>Eucalipto grandis 3</td><td>5,6</td><td>10000</td><td>4200</td><td>0,40</td><td>latifoliada</td></tr>'+
+  '<tr><td>Pino paraná 1 (S.1.1.1-3)</td><td>7,5</td><td>13300</td><td>5700</td><td>0,41</td><td>conífera</td></tr>'+
+  '<tr><td>Pino paraná 2</td><td>6,3</td><td>11400</td><td>4900</td><td>0,36</td><td>conífera</td></tr>'+
+  '<tr><td>Pino paraná 3</td><td>5,3</td><td>10000</td><td>4200</td><td>0,36</td><td>conífera</td></tr>'+
+  '<tr><td>Pino taeda/elliotti 1 (S.1.1.3-3)</td><td>6,0</td><td>7700</td><td>3300</td><td>0,39</td><td>conífera</td></tr></table>'+
+  '<p>Tensiones y módulos en N/mm². G de la Tabla S.4.1.1-2. El eucalipto grandis (IRAM 9662-2) no tiene limitaciones de sección: vale para tablas y vigas.</p>'+srcS(25)},
+ T431:{badge:'Tabla 4.3-1',title:'Factores de ajuste',body:'<div class="modal-form">F′c = Fc · CD · CM · Ct · CP\nE′mín = Emín · CM · Ct</div><p>C<sub>D</sub> (Tabla 4.3-2): permanente 0,9 · sobrecarga de uso 1,0 · viento 1,6. C<sub>M</sub> = 1 en estado seco. C<sub>t</sub> (Tabla 4.3-4) con 40 °C &lt; T ≤ 52 °C: 0,8 para Fc y 0,9 para E en estado seco; con T ≤ 40 °C vale 1.</p>'+srcR(75)},
+ A33:{badge:'Art. 3.3',title:'Compresión paralela y sección neta',body:'<p>f<sub>c</sub> ≤ F′<sub>c</sub>. Se usa el <b>área neta</b> cuando la sección debilitada está en la zona crítica para el pandeo. Si está fuera de esa zona se usa el área bruta, y la sección neta se verifica aparte sin pandeo (con F*c, sin C<sub>P</sub>).</p><p>C<sub>P</sub> ya incluye las imperfecciones normales: desviación del eje hasta l/300 en madera aserrada. Si es mayor, hay que tenerla en cuenta (art. 3.5.3).</p>'+srcR(54)},
+ T331:{badge:'Tabla 3.3.1-1',title:'Factor de longitud efectiva Ke',body:
+  '<table class="modal-table"><tr><th>Vínculos (base – cabeza)</th><th>Ke teórico</th><th>Ke recomendado</th></tr>'+
+  '<tr><td>empotrada – empotrada</td><td>0,50</td><td>0,65</td></tr><tr><td>empotrada – articulada</td><td>0,70</td><td>0,80</td></tr>'+
+  '<tr><td>empotrada – giro impedido, se desplaza</td><td>1,00</td><td>1,20</td></tr><tr><td>articulada – articulada</td><td>1,00</td><td>1,00</td></tr>'+
+  '<tr><td>empotrada – libre</td><td>2,00</td><td>2,10</td></tr><tr><td>articulada – giro impedido, se desplaza</td><td>2,00</td><td>2,40</td></tr></table>'+
+  '<p>le = Ke · l. Los valores recomendados son mayores que los teóricos porque un empotramiento real nunca es perfecto.</p>'+srcR(56)},
+ F332:{badge:'Fig. 3.3.2-1',title:'Miembro compuesto unido en forma directa',body:'<p>d₁ es el ancho común de las láminas; d₂ = n·t es el espesor total. Las relaciones l<sub>e1</sub>/d₁ y l<sub>e2</sub>/d₂ se calculan cada una con su propio K<sub>e</sub>, y la figura muestra riostras que acortan l<sub>e2</sub> sin cambiar l<sub>e1</sub>.</p><p>Condiciones: 2 a 5 láminas, espesor nominal ≥ 25,4 mm, mismo ancho, caras en contacto, cada lámina de una sola pieza en toda la longitud y carga centrada.</p>'+srcR(58)},
+ RIO:{badge:'Criterio',title:'Riostras intermedias y longitud efectiva',body:'<p>El art. 3.3.2 pide determinar le «de acuerdo con los principios de la ingeniería estructural». Una riostra que impide el desplazamiento lateral en un plano, pero no el giro, divide la columna en dos tramos en ese plano. Cada tramo se trata con la Tabla 3.3.1-1 tomando la riostra como un <b>apoyo articulado</b>:</p><div class="modal-form">le = máx( Ke,inf · a ; Ke,sup · (l − a) )</div><p>El otro plano no cambia: le = Ke · l. No se considera la continuidad de la columna sobre la riostra, que daría un le algo menor (del lado seguro).</p><div class="modal-note">La riostra debe ser capaz de tomar una fuerza lateral. El reglamento no la fija; un criterio usual es el 2 % de P.</div>'},
+ A332:{badge:'Art. 3.3.2',title:'Miembros compuestos unidos mecánicamente en forma directa',body:'<p>Se calcula C<sub>P</sub> con l<sub>e1</sub>/d₁ y con l<sub>e2</sub>/d₂ (expresión 3.3.2-1) y se usa el <b>menor</b>. Ambas relaciones deben ser ≤ 50 (75 durante la construcción).</p><div class="modal-form">Kf = 1     pandeo con le1/d1 (eje que corta todas las láminas)\nKf = 0,75  pandeo con le2/d2, láminas unidas con bulones\nKf = 0,60  pandeo con le2/d2, láminas unidas con clavos</div><div class="modal-note">Si la unión no cumple los requerimientos constructivos y resistentes del artículo, la resistencia es la <b>suma de las resistencias individuales</b> de las láminas, calculadas como miembros simples (art. 3.3.1).</div>'+srcR(59)},
+ E3321:{badge:'Expr. 3.3.2-1',title:'Factor de estabilidad CP',body:'<div class="modal-form">CP = Kf · { (1 + FcE/F*c)/(2c) − √[ ((1 + FcE/F*c)/(2c))² − (FcE/F*c)/c ] }\nFcE = 0,822 · E′mín / (le/d)²\nc = 0,8 madera aserrada · 0,9 laminada encolada</div><p>F*c es Fc por todos los factores de ajuste excepto C<sub>P</sub>.</p>'+srcR(59)},
+ REQ:{badge:'Art. 3.3.2',title:'Requerimientos constructivos de las uniones abulonadas',body:'<div class="modal-form">a) arandelas de Ø 3D y espesor 0,3D, orificio con la menor holgura posible\nb) tuercas ajustadas: contacto firme entre caras (revisar periódicamente)\nc) bulón más cercano al extremo: 7D a 9D en coníferas · 5D a 6D en latifoliadas\nd) entre bulones de una fila: 4D a 6·tmín\ne) entre filas: 4D a 10D\nf) al borde: 3D a 10D\ng) si d > 3·tmín: al menos 2 filas</div>'+srcR(60)},
+ E3322:{badge:'Expr. 3.3.2-2',title:'Esfuerzo de corte efectivo',body:'<div class="modal-form">Vi,ef = P / (60 · CP)</div><p>C<sub>P</sub> es el obtenido con l<sub>e2</sub>/d₂ (pandeo paralelo a las juntas). El esfuerzo en las uniones se calcula «de acuerdo con los principios de la ingeniería estructural» y no debe superar la resistencia lateral ajustada del Capítulo 8.</p>'+srcR(61)},
+ COL:{badge:'Teoría',title:'Flujo de corte en las juntas',body:'<p>El corte V produce en cada junta un flujo V·Q/I. Q es el momento estático, respecto del eje neutro, de las tablas que quedan de un lado de la junta, e I = d₁·d₂³/12. La junta central es la que más carga, porque de un lado tiene la mitad de la sección.</p><div class="modal-form">fuerza en un bulón = (V · Q / I) · lb / n° de filas</div><p>El ejercicio original usa otro reparto: supone fuerzas proporcionales a la distancia de cada tabla al eje y toma la de la tabla exterior. Esa fuerza es la que <b>entra</b> a la tabla exterior; el plano de corte central lleva la suma de las dos tablas de su lado.</p>'},
+ T8211:{badge:'Tabla 8.2.1.1-1',title:'Modos de rotura (una sección de corte)',body:'<div class="modal-form">Im   D·lm·Fem / Rd\nIs   D·ls·Fes / Rd\nII   k1·D·ls·Fes / Rd\nIIIm k2·D·lm·Fem / [(1+2Re)·Rd]\nIIIs k3·D·ls·Fem / [(2+Re)·Rd]\nIV   D²/Rd · √[2·Fem·Fyb / (3(1+Re))]\nk1 = [√(Re + 2Re²(1+Rt+Rt²) + Rt²Re³) − Re(1+Rt)] / (1+Re)\nk2 = −1 + √[2(1+Re) + 2Fyb(1+2Re)D²/(3Fem·lm²)]\nk3 = −1 + √[2(1+Re)/Re + 2Fyb(2+Re)D²/(3Fem·ls²)]</div><p>Un bulón que atraviesa n tablas tiene n − 1 planos de corte. Por el criterio de «uniones con más de dos secciones de corte», cada plano se calcula como una unión de una sección de corte, con l<sub>m</sub> = l<sub>s</sub> = t.</p>'+srcR(111)},
+ T8212:{badge:'Tabla 8.2.1.1-2',title:'Coeficiente de reducción Rd',body:'<div class="modal-form">6,35 ≤ D ≤ 25,4 mm:  Im, Is → 4   II → 3,6   IIIm, IIIs, IV → 3,2   (θ = 0°)\nD &lt; 6,35 mm:  KD = 2,2 (D ≤ 4,3) · 0,38D + 0,56</div>'+srcR(112)},
+ S41:{badge:'Suplemento 4',title:'Fe y Fyb',body:'<div class="modal-form">Fe// = 77,2·G (D ≥ 6,35 mm)      Fe = 114,4·G^1,84 (D &lt; 6,35 mm)</div><table class="modal-table"><tr><th>Fyb acero F-24</th><th>N/mm²</th></tr><tr><td>D ≥ 9,5 mm</td><td>310</td></tr><tr><td>8,7 &lt; D ≤ 9,5</td><td>310</td></tr><tr><td>6,9 &lt; D ≤ 8,7</td><td>410</td></tr><tr><td>6,0 &lt; D ≤ 6,9</td><td>480</td></tr><tr><td>4,5 &lt; D ≤ 6,0</td><td>550</td></tr></table>'+srcS(42)},
+ A825:{badge:'Art. 8.2.5',title:'Módulo de deslizamiento',body:'<div class="modal-form">γ = 246 · D^1,5   (N/mm, por sección de corte y por fijación)</div><p>En la demostración se usa como rigidez K de cada bulón para el método γ. No se considera la holgura del orificio.</p>'+srcR(124)},
+ GAM:{badge:'Complementaria',title:'Método γ aplicado a columnas',body:'<p>Para mostrar la rigidez real de la sección abulonada se usa una generalización del método γ (Eurocódigo 5, Anexo B), con un γ único para todas las tablas:</p><div class="modal-form">γ = 1 / [1 + π²·E·A₁·s / (K·le²)]\nEI_ef = Σ E·Iᵢ + γ · Σ E·Aᵢ·aᵢ²\nP_E = π²·E′mín·I_ef / le²</div><p>Con s → ∞ (sin bulones) γ = 0: la rigidez es la suma de las tablas. Con s → 0, γ = 1: pieza única. Es una aproximación para entender el fenómeno; la verificación es la del reglamento.</p>'}
+};
+function openModal(k){var n=NORMAS[k];if(!n)return;$('m-badge').textContent=n.badge;$('m-title').textContent=n.title;$('m-body').innerHTML=n.body;$('modal-overlay').classList.add('show');}
+function closeModalDirect(){$('modal-overlay').classList.remove('show');}
+function closeModal(e){if(e.target===$('modal-overlay'))closeModalDirect();}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModalDirect();});
+
+// ================================================================
+// DATOS Y FORMATO
+// ================================================================
+var ESPECIES={
+ eg1:{Fc:7.2,Emin:5100,E:12000,G:0.40,lat:'1',n:'eucalipto grandis, clase de resistencia 1'},
+ eg2:{Fc:6.6,Emin:4600,E:10800,G:0.40,lat:'1',n:'eucalipto grandis, clase de resistencia 2'},
+ eg3:{Fc:5.6,Emin:4200,E:10000,G:0.40,lat:'1',n:'eucalipto grandis, clase de resistencia 3'},
+ pp1:{Fc:7.5,Emin:5700,E:13300,G:0.41,lat:'0',n:'pino paraná, clase de resistencia 1'},
+ pp2:{Fc:6.3,Emin:4900,E:11400,G:0.36,lat:'0',n:'pino paraná, clase de resistencia 2'},
+ pp3:{Fc:5.3,Emin:4200,E:10000,G:0.36,lat:'0',n:'pino paraná, clase de resistencia 3'},
+ pt1:{Fc:6.0,Emin:3300,E:7700,G:0.39,lat:'0',n:'pino taeda / elliotti, clase de resistencia 1'}
+};
+var MAT=['Fc','Emin','E','G'];
+var ST={n:4,D:8,demo:'bolt',sl:null};
+var DEF={P:60000,L:4000,CD:'1',temp:'0',esp:'eg2',t:35,d1:150,ax:'X',vb:'E',vt:'A',br:false,ba:2000,bax:'X',rows:2,lb:185,eb:35,ee:45,n:4,D:8};
+var VNAME={E:'empotrada',A:'articulada',G:'giro impedido, se desplaza',L:'libre'};
+function fmt(v,nd){if(!isFinite(v))return '—';nd=(nd==null)?2:nd;return v.toLocaleString('es-AR',{minimumFractionDigits:nd,maximumFractionDigits:nd});}
+function f0(v){return fmt(v,0);}function f1(v){return fmt(v,1);}function f2(v){return fmt(v,2);}function f3(v){return fmt(v,3);}
+function nb(lbl,k,cx){return '<button class="nb'+(cx?' cx':'')+'" onclick="openModal(\''+k+'\')">'+lbl+'</button>';}
+function FM(lbl,eq,res){return '<div class="fm"><div class="fm-lbl"><span>'+lbl+'</span></div><div>'+eq+'</div>'+(res!=null?'<div class="fm-res">'+res+'</div>':'')+'</div>';}
+function VR(ok,expr,val){var c=ok?'ok':'fail';return '<div class="vr '+c+'"><span class="vb '+c+'">'+(ok?'VERIFICA':'NO VERIFICA')+'</span><span class="vr-txt">'+expr+'</span><span class="vr-val">'+val+'</span></div>';}
+function NOTA(h,c){return '<div class="nota'+(c?' '+c:'')+'">'+h+'</div>';}
+function $(id){return document.getElementById(id);}
+function num(id){return parseFloat($(id).value);}
+function chips(id,items,cur,cb){var h='';items.forEach(function(it){h+='<button class="pchip'+(Math.abs(it[0]-cur)<1e-6?' sel':'')+'" data-v="'+it[0]+'">'+it[1]+(it[2]?'<span class="pp">'+it[2]+'</span>':'')+'</button>';});
+ var el=$(id);el.innerHTML=h;el.querySelectorAll('.pchip').forEach(function(b){b.onclick=function(){cb(parseFloat(b.dataset.v));};});}
+function renderChips(){
+ chips('ch-n',[[2,'2'],[3,'3'],[4,'4'],[5,'5']],ST.n,function(v){ST.n=v;renderChips();recalc();});
+ chips('ch-D',[[6,'6'],[8,'8'],[10,'10'],[12,'12'],[16,'16']],ST.D,function(v){ST.D=v;renderChips();recalc();});
+}
+function setEspecie(k){var e=ESPECIES[k];if(!e)return;MAT.forEach(function(m){$(m).value=e[m];});$('lat').value=e.lat;}
+
+// ================================================================
+// PANDEO: Ke, CP, formas de pandeo
+// ================================================================
+function keFor(b,t){ // b = vínculo inferior, t = superior
+ var k=b+t, T={EE:[.5,.65],EA:[.7,.8],AE:[.7,.8],EG:[1,1.2],GE:[1,1.2],AA:[1,1],EL:[2,2.1],LE:[2,2.1],AG:[2,2.4],GA:[2,2.4]};
+ return T[k]||null;
+}
+function cpCalc(Fcs,Eminp,le,d,Kf){var FcE=0.822*Eminp/Math.pow(le/d,2),a=FcE/Fcs,c=0.8,x=(1+a)/(2*c),cp=Kf*(x-Math.sqrt(x*x-a/c));return {FcE:FcE,a:a,x:x,x2:x*x,ac:a/c,Cp:cp,sl:le/d};}
+function modeSeg(b,t,u){ // forma de pandeo normalizada de un tramo, u∈[0,1] de abajo hacia arriba
+ var k=4.4934;
+ function EA(q){return Math.sin(k*q)-k*Math.cos(k*q)-k*q+k;}
+ switch(b+t){
+  case 'AA':return Math.sin(Math.PI*u);
+  case 'EA':return EA(u)/EAmax;
+  case 'AE':return EA(1-u)/EAmax;
+  case 'EE':return (1-Math.cos(2*Math.PI*u))/2;
+  case 'EG':return (1-Math.cos(Math.PI*u))/2;
+  case 'GE':return (1-Math.cos(Math.PI*(1-u)))/2;
+  case 'EL':return 1-Math.cos(Math.PI*u/2);
+  case 'LE':return 1-Math.cos(Math.PI*(1-u)/2);
+  case 'AG':return Math.sin(Math.PI*u/2);
+  case 'GA':return Math.sin(Math.PI*(1-u)/2);
+ }
+ return Math.sin(Math.PI*u);
+}
+var EAmax=(function(){var m=0,k=4.4934;for(var i=0;i<=400;i++){var q=i/400,v=Math.sin(k*q)-k*Math.cos(k*q)-k*q+k;if(v>m)m=v;}return m;})();
+// plano: vínculos + riostra → tramos y le
+function planeInfo(L,vb,vt,braced,a){
+ if(!braced){var k=keFor(vb,vt);return {segs:[{x0:0,x1:L,b:vb,t:vt,ke:k?k[1]:NaN,l:L,le:k?k[1]*L:NaN}],le:k?k[1]*L:NaN,ok:!!k};}
+ var k1=keFor(vb,'A'),k2=keFor('A',vt),s1={x0:0,x1:a,b:vb,t:'A',ke:k1?k1[1]:NaN,l:a},s2={x0:a,x1:L,b:'A',t:vt,ke:k2?k2[1]:NaN,l:L-a};
+ s1.le=s1.ke*s1.l;s2.le=s2.ke*s2.l;
+ return {segs:[s1,s2],le:Math.max(s1.le,s2.le),ok:!!k1&&!!k2,gov:s1.le>=s2.le?0:1};
+}
+function shapeAt(pl,x){ // forma global normalizada del plano, x desde la base
+ var segs=pl.segs; if(segs.length===1){var s=segs[0];return modeSeg(s.b,s.t,x/s.l);}
+ var lemax=pl.le;
+ for(var i=0;i<segs.length;i++){var s=segs[i];if(x<=s.x1+1e-9||i===segs.length-1){var amp=s.le/lemax*(i===0?1:-1);return amp*modeSeg(s.b,s.t,(x-s.x0)/s.l);}}
+}
+
+// ================================================================
+// Z del bulón (una sección de corte)
+// ================================================================
+function fybFor(D){if(D>=8.7)return 310;if(D>6.9)return 410;if(D>6.0)return 480;if(D>4.5)return 550;if(D>3.6)return 620;return 690;}
+function modesSingle(Fem,Fes,lm,ls,D,Fyb){var Re=Fem/Fes,Rt=lm/ls,small=D<6.35,KD=D<=4.3?2.2:0.38*D+0.56,R1=small?KD:4,R2=small?KD:3.6,R3=small?KD:3.2;
+ var k1=(Math.sqrt(Re+2*Re*Re*(1+Rt+Rt*Rt)+Rt*Rt*Re*Re*Re)-Re*(1+Rt))/(1+Re),k2=-1+Math.sqrt(2*(1+Re)+2*Fyb*(1+2*Re)*D*D/(3*Fem*lm*lm)),k3=-1+Math.sqrt(2*(1+Re)/Re+2*Fyb*(2+Re)*D*D/(3*Fem*ls*ls));
+ return {Re:Re,Rt:Rt,k1:k1,k2:k2,k3:k3,small:small,KD:KD,m:{Im:D*lm*Fem/R1,Is:D*ls*Fes/R1,II:k1*D*ls*Fes/R2,IIIm:k2*D*lm*Fem/((1+2*Re)*R3),IIIs:k3*D*ls*Fem/((2+Re)*R3),IV:D*D/R3*Math.sqrt(2*Fem*Fyb/(3*(1+Re)))}};}
+
+// ================================================================
+// CÁLCULO PRINCIPAL
+// ================================================================
+var C=null;
+function recalc(){
+ var P=num('P'),L=num('L'),CD=parseFloat($('CD').value),hot=$('temp').value==='1',ctF=hot?0.8:1,ctE=hot?0.9:1,ctU=hot?0.8:1;
+ var Fc=num('Fc'),Emin=num('Emin'),E=num('E'),G=num('G'),lat=$('lat').value==='1';
+ var n=ST.n,t=num('t'),d1=num('d1'),d2=n*t,A=d1*d2,ax=$('ax').value,ax2=ax,ax1=ax==='X'?'Y':'X';
+ var vb=$('vb').value,vt=$('vt').value,br=$('br').checked,ba=Math.min(Math.max(num('ba'),1),L-1),bax=$('bax').value;
+ var D=ST.D,rows=Math.max(1,Math.round(num('rows'))),lb=num('lb'),eb=num('eb'),ee=num('ee');
+ var espN=$('esp').value!=='cus'?ESPECIES[$('esp').value].n:'madera de valores personalizados';
+ // planos: plano 2 = pandeo alrededor del eje paralelo a las juntas (eje ax2)
+ var pl2=planeInfo(L,vb,vt,br&&bax===ax2,ba), pl1=planeInfo(L,vb,vt,br&&bax===ax1,ba);
+ var Fcs=Fc*CD*ctF, Eminp=Emin*ctE;
+ var c1=cpCalc(Fcs,Eminp,pl1.le,d1,1), c2=cpCalc(Fcs,Eminp,pl2.le,d2,0.75);
+ var Cp=Math.min(c1.Cp,c2.Cp), gov=c1.Cp<=c2.Cp?1:2, Fcp=Fcs*Cp, fc=P/A;
+ var Dh=1.08*D, An=n*t*(d1-rows*Dh), fcn=P/An, okSl=c1.sl<=50&&c2.sl<=50;
+ // unión
+ var Vef=P/(60*c2.Cp);
+ var I2=d1*Math.pow(d2,3)/12, Qmax=0,kq=1; for(var k=1;k<n;k++){var Qk=d1*k*t*(d2/2-k*t/2);if(Qk>Qmax){Qmax=Qk;kq=k;}}
+ var qmax=Vef*Qmax/I2, Fb=qmax*lb/rows;
+ // reparto del ejercicio (lineal, tabla exterior)
+ var ys=[],sy2=0;for(var i=0;i<n;i++){var y=d2/2-t/2-i*t;ys.push(y);sy2+=y*y;}
+ var Mrow=Vef*lb/rows, Fout=Mrow*ys[0]/sy2, lev=sy2/ys[0];
+ // Z
+ var Fe=D>=6.35?77.2*G:114.4*Math.pow(G,1.84), Fyb=fybFor(D), MO=modesSingle(Fe,Fe,t,t,D,Fyb), Z=Infinity, govM='';
+ for(var mk in MO.m){if(MO.m[mk]<Z){Z=MO.m[mk];govM=mk;}}
+ var Zp=Z*CD*ctU, okB=Fb<=Zp, lbmax=Zp*rows/qmax, rowsNeed=Math.ceil(qmax*lb/Zp-1e-9);
+ // geometría
+ var eMin=(lat?5:7)*D,eMax=(lat?6:9)*D, sMin=4*D,sMax=6*t, srow=rows>1?(d1-2*eb)/(rows-1):0, nb_=Math.floor((L-2*ee)/lb+1e-9)+1, lbReal=nb_>1?(L-2*ee)/(nb_-1):0, nTot=nb_*rows;
+ var gOK={c:ee>=eMin-1e-6&&ee<=eMax+1e-6,d:lb>=sMin-1e-6&&lb<=sMax+1e-6,e:rows===1||(srow>=4*D-1e-6&&srow<=10*D+1e-6),f:eb>=3*D-1e-6&&eb<=10*D+1e-6,g:!(d1>3*t)||rows>=2,a:t>=25.4-1e-6&&n>=2&&n<=5};
+ var okGeo=gOK.c&&gOK.d&&gOK.e&&gOK.f&&gOK.g&&gOK.a;
+ var okComp=fc<=Fcp&&okSl&&pl1.ok&&pl2.ok, okNet=fcn<=Fcs;
+ // capacidades para la demostración (plano de las juntas)
+ var cT=cpCalc(Fcs,Eminp,pl2.le,t,1), cM=cpCalc(Fcs,Eminp,pl2.le,d2,1);
+ var Pfree=n*Fcs*cT.Cp*t*d1, Pbolt=Fcs*c2.Cp*A, Prig=Fcs*cM.Cp*A;
+ C={P:P,L:L,n:n,t:t,d1:d1,d2:d2,E:E*ctE,Eminp:Eminp,pl2:pl2,pl1:pl1,D:D,rows:rows,lb:lb,Vef:Vef,Pfree:Pfree,Pbolt:Pbolt,Prig:Prig,K:246*Math.pow(D,1.5)*rows,Fcs:Fcs,ax2:ax2,ax1:ax1};
+
+ // sidebar
+ $('secInfo').innerHTML=n+' tablas de '+f0(t)+' × '+f0(d1)+' mm<br>d₂ = n·t = <strong>'+f0(d2)+' mm</strong> · A = <strong>'+f0(A)+' mm²</strong><br>Juntas ∥ eje '+ax2+' → bulones trabajan al pandear alrededor de '+ax2;
+ $('vinInfo').innerHTML='Alrededor de '+ax1+': l<sub>e1</sub> = <strong>'+f0(pl1.le)+' mm</strong><br>Alrededor de '+ax2+': l<sub>e2</sub> = <strong>'+f0(pl2.le)+' mm</strong>'+(br?'<br>Riostra a '+f0(ba)+' mm: impide el pandeo alrededor de '+bax:'')+(!pl1.ok||!pl2.ok?'<br><strong>Combinación de vínculos inestable</strong>':'');
+ $('bolInfo').innerHTML='Ø '+D+' mm · Fyb = '+Fyb+' · Fe = '+f1(Fe)+'<br>Z′ = <strong>'+f0(Zp)+' N</strong> · fuerza = <strong>'+f0(Fb)+' N</strong><br>'+rows+' filas × '+nb_+' = <strong>'+nTot+' bulones</strong>';
+
+ // 0 enunciado
+ $('c0').innerHTML='<p>Dimensionar una columna compuesta por <b>'+n+' tablas de '+f2(L/1000)+' m</b> de <b>'+espN+'</b>, adosadas entre sí y unidas con <b>bulones de acero F-24 de Ø '+D+' mm</b>. La carga crítica <b>P = '+f0(P)+' N</b> resulta del peso propio y las sobrecargas (el viento descarga la estructura). Trabaja bajo techo, '+(hot?'con temperaturas entre 40 °C y 52 °C':'a menos de 40 °C')+', construida con madera seca. Vínculos: base '+VNAME[vb]+' y cabeza '+VNAME[vt]+(br?', con una riostra a '+f0(ba)+' mm de la base que impide el pandeo alrededor del eje '+bax:'')+'.</p>'+
+  NOTA('Todos los datos de la barra lateral se pueden cambiar: la memoria se recalcula sola. Con «Juntas paralelas a» elegís qué eje es X y cuál Y; con la riostra ves cómo cambia la longitud de pandeo en un solo plano. «Volver a los datos del ejercicio» restituye el planteo original.','blue')+
+  NOTA('En el ejercicio original la sección se predimensiona con el método ω de Dömke (DIN 1052) y se adoptan tablas de 35 × 150 mm. Acá se parte de la sección adoptada y se la verifica con el CIRSOC 601.','');
+
+ // 1 sección y longitudes
+ function segTxt(pl){return pl.segs.map(function(s,i){return (pl.segs.length>1?(i?'tramo superior':'tramo inferior')+': ':'')+VNAME[s.b]+' – '+VNAME[s.t]+' → K<sub>e</sub> = '+f2(s.ke)+' × '+f0(s.l)+' = '+f0(s.le)+' mm';}).join('<br>');}
+ $('c1').innerHTML='<div class="dgrid3"><div class="drawing">'+svgSection(n,t,d1,ax,rows,eb,D,br,bax)+'</div><div class="drawing">'+svgElev(pl1,L,'alrededor de '+ax1,'l_e1',ax1)+'</div><div class="drawing">'+svgElev(pl2,L,'alrededor de '+ax2,'l_e2',ax2)+'</div></div>'+
+  FM('Pandeo alrededor del eje '+ax1+' (corta todas las tablas) · d = d₁ = '+f0(d1)+' mm '+nb('Tabla 3.3.1-1','T331'),segTxt(pl1),'l<sub>e1</sub> = '+f0(pl1.le)+' mm')+
+  FM('Pandeo alrededor del eje '+ax2+' (paralelo a las juntas) · d = d₂ = '+f0(d2)+' mm '+nb('Tabla 3.3.1-1','T331'),segTxt(pl2),'l<sub>e2</sub> = '+f0(pl2.le)+' mm')+
+  (br?NOTA('<b>Riostra a '+f0(ba)+' mm.</b> Impide el desplazamiento en el plano del pandeo alrededor de '+bax+' y se toma como apoyo articulado. Divide la columna en dos tramos y rige el de mayor le. El pandeo alrededor del otro eje no cambia. '+nb('criterio','RIO',1),'blue'):NOTA('Sin riostra, las dos direcciones tienen la misma l<sub>e</sub> = K<sub>e</sub>·l. Pero d₁ ≠ d₂, y además los bulones sólo intervienen en una de ellas. Probá agregar una riostra en cada plano.',''))+
+  ((!pl1.ok||!pl2.ok)?NOTA('<b>La combinación de vínculos no es estable</b> (por ejemplo, un tramo articulado–libre). Cambiá la cabeza o la riostra.','warn'):'');
+
+ // 2 valores
+ $('c2').innerHTML='<table><tr><th>Valor</th><th>Referencia</th><th>Ajustado</th><th>Factores</th></tr>'+
+  '<tr><td>Compresión paralela F<sub>c</sub></td><td class="hi">'+f2(Fc)+' N/mm²</td><td class="hi">F*c = '+f2(Fcs)+' N/mm²</td><td>C<sub>D</sub> = '+f2(CD)+' · C<sub>M</sub> = 1 · C<sub>t</sub> = '+f2(ctF)+'</td></tr>'+
+  '<tr><td>Módulo para estabilidad E<sub>mín</sub></td><td class="hi">'+f0(Emin)+' N/mm²</td><td class="hi">E′mín = '+f0(Eminp)+' N/mm²</td><td>C<sub>M</sub> = 1 · C<sub>t</sub> = '+f2(ctE)+'</td></tr>'+
+  '<tr><td>Gravedad específica G</td><td class="hi">'+f2(G)+'</td><td class="hi">F<sub>e</sub> = '+f1(Fe)+' N/mm²</td><td>Supl. 4</td></tr></table>'+
+  (hot?'':NOTA('Con T ≤ 40 °C, C<sub>t</sub> = 1. El ejercicio original usa C<sub>t</sub> = 0,8 para F<sub>c</sub> y 0,9 para E<sub>mín</sub> aunque el enunciado dice «temperatura inferior a 40 °C». Para reproducir sus números elegí 40–52 °C en la barra lateral.','warn'));
+
+ // 3 Cp
+ function cpBlock(c,ax_,le,d,Kf,lbl){return FM('Pandeo alrededor del eje '+ax_+' · '+lbl,'l<sub>e</sub>/d = '+f0(le)+' / '+f0(d)+' = '+f2(c.sl)+(c.sl<=50?' ≤ 50 ✔':' &gt; 50 ✘')+'<br>F<sub>cE</sub> = 0,822 · E′mín / (l<sub>e</sub>/d)² = 0,822 × '+f0(Eminp)+' / '+f2(c.sl)+'² = '+f3(c.FcE)+' N/mm² → F<sub>cE</sub>/F*c = '+f3(c.a)+'<br>(1 + F<sub>cE</sub>/F*c)/2c = '+f3(c.x)+' · (…)² = '+f3(c.x2)+' · (F<sub>cE</sub>/F*c)/c = '+f3(c.ac)+'<br>C<sub>P</sub> = '+f2(Kf)+' × ['+f3(c.x)+' − √('+f3(c.x2)+' − '+f3(c.ac)+')]','C<sub>P</sub> = '+f3(c.Cp));}
+ $('c3').innerHTML=
+  cpBlock(c1,ax1,pl1.le,d1,1,'K<sub>f</sub> = 1 (los bulones no intervienen)')+
+  cpBlock(c2,ax2,pl2.le,d2,0.75,'K<sub>f</sub> = 0,75 (tablas unidas con bulones)')+
+  VR(okSl,'esbelteces ≤ 50','l<sub>e1</sub>/d₁ = '+f2(c1.sl)+' · l<sub>e2</sub>/d₂ = '+f2(c2.sl))+
+  NOTA('Rige el menor: <b>C<sub>P</sub> = '+f3(Cp)+'</b>, alrededor del eje '+(gov===1?ax1:ax2)+'. '+(gov===2?'Gobierna el pandeo paralelo a las juntas: ahí el K<sub>f</sub> = 0,75 penaliza que los bulones dejan deslizar un poco las tablas.':'Gobierna el pandeo que corta todas las tablas: la unión no limita la columna.')+' El ejercicio original sólo verifica l<sub>e2</sub>/d₂; hay que calcular las dos.','blue');
+
+ // 4 compresión
+ $('c4').innerHTML=
+  FM('Tensión de diseño','F′c = F*c · C<sub>P</sub> = '+f2(Fcs)+' × '+f3(Cp),'F′c = '+f3(Fcp)+' N/mm²')+
+  FM('Tensión de trabajo (área bruta)','f<sub>c</sub> = P / A = '+f0(P)+' / ('+n+' × '+f0(t)+' × '+f0(d1)+')','f<sub>c</sub> = '+f3(fc)+' N/mm²')+
+  VR(okComp,'f<sub>c</sub> ≤ F′c','f<sub>c</sub> = '+f3(fc)+' · F′c = '+f3(Fcp)+' N/mm² ('+f0(fc/Fcp*100)+' %)')+
+  FM('Sección neta por una fila de bulones '+nb('Art. 3.3','A33'),'A<sub>n</sub> = n·t·(d₁ − '+rows+' · 1,08D) = '+n+' × '+f0(t)+' × ('+f0(d1)+' − '+rows+' × '+f2(Dh)+') = '+f0(An)+' mm² → f<sub>c,n</sub> = '+f3(fcn)+' N/mm²','compara con F*c = '+f2(Fcs)+' N/mm² (sin C<sub>P</sub>) y con F′c = '+f3(Fcp)+' N/mm²')+
+  VR(okNet,'f<sub>c,n</sub> ≤ F*c (sección neta sin pandeo)',f3(fcn)+' ≤ '+f2(Fcs)+' N/mm²')+
+  NOTA('Los bulones están en toda la altura, incluida la zona crítica para el pandeo. El art. 3.3 pide usar ahí el área neta: f<sub>c,n</sub> = '+f3(fcn)+(fcn<=Fcp?' ≤ ':' &gt; ')+'F′c = '+f3(Fcp)+' N/mm². El ejercicio original usa el área bruta. Queda a criterio de la cátedra si el bulón ajustado rellena el orificio.','warn');
+
+ // 5 geometría
+ function gr(ok,txt,val){return '<tr><td>'+txt+'</td><td class="hi">'+val+'</td><td class="'+(ok?'okc':'noc')+'">'+(ok?'✔':'✘')+'</td></tr>';}
+ $('c5').innerHTML='<div class="dgrid"><div>'+
+  '<table><tr><th>Requerimiento (art. 3.3.2)</th><th>Valor</th><th></th></tr>'+
+  gr(gOK.a,'2 a 5 láminas, t ≥ 25,4 mm',n+' × '+f0(t)+' mm')+
+  gr(gOK.g,'g) si d₁ &gt; 3·t: al menos 2 filas','d₁/t = '+f2(d1/t)+' · '+rows+' fila'+(rows>1?'s':''))+
+  gr(gOK.c,'c) al extremo: '+(lat?'5D a 6D (latifoliada)':'7D a 9D (conífera)'),f0(ee)+' mm ('+f0(eMin)+' a '+f0(eMax)+')')+
+  gr(gOK.d,'d) en la fila: 4D a 6·t<sub>mín</sub>',f0(lb)+' mm ('+f0(sMin)+' a '+f0(sMax)+')')+
+  gr(gOK.e,'e) entre filas: 4D a 10D',rows>1?f0(srow)+' mm ('+f0(4*D)+' a '+f0(10*D)+')':'una fila')+
+  gr(gOK.f,'f) al borde: 3D a 10D',f0(eb)+' mm ('+f0(3*D)+' a '+f0(10*D)+')')+
+  '</table>'+
+  FM('Bulones por fila','n = (l − 2·e) / l<sub>b</sub> + 1 = ('+f0(L)+' − 2 × '+f0(ee)+') / '+f0(lb)+' + 1 → '+nb_+' bulones (separación real '+f1(lbReal)+' mm)','Total: '+rows+' filas × '+nb_+' = '+nTot+' bulones Ø '+D+' mm, con arandelas Ø '+f0(3*D)+' × '+f1(0.3*D)+' mm')+
+  (lat?NOTA('El eucalipto grandis es una <b>latifoliada</b>: la distancia al extremo es 5D a 6D. El ejercicio original toma 7D a 9D (coníferas).','warn'):'')+
+  '</div><div class="drawing">'+svgFace(L,d1,rows,eb,ee,lb,nb_,D)+'</div></div>';
+
+ // 6 corte y fuerza en el bulón
+ $('c6').innerHTML=
+  FM('Corte efectivo '+nb('Expr. 3.3.2-2','E3322'),'V<sub>i,ef</sub> = P / (60 · C<sub>P2</sub>) = '+f0(P)+' / (60 × '+f3(c2.Cp)+')  (C<sub>P</sub> del pandeo paralelo a las juntas)','V<sub>i,ef</sub> = '+f0(Vef)+' N')+
+  FM('Flujo de corte en la junta más cargada '+nb('Collignon','COL'),'I = d₁·d₂³/12 = '+fmt(I2,0)+' mm⁴ · junta '+kq+' (desde afuera): Q = d₁ · ('+kq+'t) · (d₂/2 − '+kq+'t/2) = '+f0(Qmax)+' mm³<br>q = V<sub>i,ef</sub> · Q / I = '+f0(Vef)+' × '+f0(Qmax)+' / '+fmt(I2,0),'q = '+f2(qmax)+' N/mm')+
+  FM('Fuerza en un bulón (un plano de corte)','F = q · l<sub>b</sub> / filas = '+f2(qmax)+' × '+f0(lb)+' / '+rows,'F = '+f0(Fb)+' N')+
+  '<div class="h4" style="font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:#444;margin:14px 0 6px;font-weight:700">Comparación con el reparto del ejercicio original</div>'+
+  FM('Reparto lineal entre tablas (fuerza en la tabla exterior)','M por fila = V<sub>i,ef</sub> · l<sub>b</sub> / filas = '+f0(Mrow)+' N·mm · Σyᵢ² / y<sub>ext</sub> = '+f2(lev)+' mm'+(n===4?' (= 10t/3)':'')+'<br>V<sub>int1</sub> = M / '+f2(lev),'V<sub>int1</sub> = '+f0(Fout)+' N')+
+  NOTA('V<sub>int1</sub> es la fuerza que <b>entra a la tabla exterior</b> y sólo pasa por la primera junta. El bulón también corta la junta '+kq+', que lleva lo de todas las tablas de su lado: '+f0(Fb)+' N, es decir '+f2(Fb/Fout)+' veces V<sub>int1</sub>. Para verificar el bulón hay que tomar el plano más cargado.','warn');
+
+ // 7 Z
+ var rowsM='';['Im','Is','II','IIIm','IIIs','IV'].forEach(function(k){rowsM+='<tr'+(k===govM?' class="gov"':'')+'><td>'+k+'</td><td class="hi">'+f0(MO.m[k])+' N</td><td>'+(k===govM?'← rige':'')+'</td></tr>';});
+ $('c7').innerHTML=
+  NOTA('El bulón atraviesa las '+n+' tablas y corta '+(n-1)+' juntas. Cada plano se calcula como una unión de <b>una sección de corte</b> entre dos tablas: l<sub>m</sub> = l<sub>s</sub> = t = '+f0(t)+' mm. '+nb('Tabla 8.2.1.1-1','T8211'),'blue')+
+  FM('Datos','G = '+f2(G)+' → F<sub>em</sub> = F<sub>es</sub> = '+f1(Fe)+' N/mm² · F<sub>yb</sub> = '+Fyb+' N/mm² · R<sub>e</sub> = R<sub>t</sub> = 1 · '+(MO.small?'R<sub>d</sub> = K<sub>D</sub> = '+f2(MO.KD):'R<sub>d</sub> = 4 · 3,6 · 3,2')+'<br>k₁ = '+f3(MO.k1)+' · k₂ = '+f3(MO.k2)+' · k₃ = '+f3(MO.k3),null)+
+  '<table><tr><th>Modo</th><th>Z</th><th></th></tr>'+rowsM+'</table>'+
+  FM('Resistencia ajustada','Z′ = Z · C<sub>D</sub> · C<sub>M</sub> · C<sub>t</sub> · C<sub>g</sub> · C<sub>tn</sub> = '+f0(Z)+' × '+f2(CD)+' × 1 × '+f2(ctU)+' × 1 × 1 (C<sub>g</sub> no corresponde)','Z′ = '+f0(Zp)+' N');
+
+ // 8 verificación
+ $('c8').innerHTML=
+  VR(okB,'fuerza en el bulón ≤ Z′','F = '+f0(Fb)+' · Z′ = '+f0(Zp)+' N ('+f0(Fb/Zp*100)+' %)')+
+  VR(okGeo,'requerimientos constructivos (punto 5)',okGeo?'cumple':'revisar la tabla del punto 5')+
+  (okB?'':FM('Soluciones','a) Más filas: hacen falta '+rowsNeed+' filas con l<sub>b</sub> = '+f0(lb)+' mm (q · l<sub>b</sub> / Z′ = '+f2(qmax*lb/Zp)+')'+(rowsNeed>1&&(d1-2*eb)/(rowsNeed-1)<4*D?' — no entran en d₁ = '+f0(d1)+' mm':'')+'<br>b) Menos separación: l<sub>b,máx</sub> = Z′ · filas / q = '+f0(Zp)+' × '+rows+' / '+f2(qmax)+' = '+f0(lbmax)+' mm'+(lbmax<4*D?' &lt; 4D: no es posible':'')+'<br>c) Riostra en el plano de las juntas: sube C<sub>P2</sub> y baja V<sub>i,ef</sub>. d) Bulones de otro diámetro: cambia Z′.',null))+
+  NOTA('Si la unión no cumple los requerimientos constructivos o resistentes, el art. 3.3.2 dice que la columna vale la <b>suma de las tablas sueltas</b>: P<sub>adm</sub> = '+f0(Pfree)+' N, contra P = '+f0(P)+' N'+(Pfree>=P?' (alcanzaría igual).':' (no alcanza).'),Pfree>=P?'':'warn');
+
+ // resumen y KPI
+ var okAll=okComp&&okB&&okGeo;
+ var SI=[['Sección',n+' tablas '+f0(t)+' × '+f0(d1)+' mm'],['Longitudes de pandeo','l<sub>e1</sub> = '+f0(pl1.le)+' · l<sub>e2</sub> = '+f0(pl2.le)+' mm'],['C<sub>P</sub>',f3(c1.Cp)+' (eje '+ax1+') · '+f3(c2.Cp)+' (eje '+ax2+')'],
+  ['Compresión',f3(fc)+' / '+f3(Fcp)+' N/mm² '+(okComp?'✔':'✘')],['Sección neta',f3(fcn)+' N/mm² '+(okNet?'✔':'✘')],['V<sub>i,ef</sub>',f0(Vef)+' N'],
+  ['Bulón','Ø '+D+' mm · modo '+govM+' · Z′ = '+f0(Zp)+' N'],['Fuerza por bulón',f0(Fb)+' N '+(okB?'✔':'✘')],['Cantidad',nTot+' bulones · '+(okGeo?'geometría ✔':'geometría ✘')]];
+ $('summ').innerHTML='<h3>RESUMEN · '+(okAll?'LA SOLUCIÓN VERIFICA':'HAY VERIFICACIONES QUE NO CUMPLEN')+'</h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border)">'+SI.map(function(s){return '<div style="background:#fff;padding:10px 14px"><div style="font-size:9px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px">'+s[0]+'</div><div style="font-family:var(--font-mono);font-size:12px;font-weight:600">'+s[1]+'</div></div>';}).join('')+'</div>';
+ var K=[{v:f0(fc/Fcp*100)+' %',l:'Compresión f_c / F′c',ok:okComp},{v:'C_P = '+f3(Cp),l:'Rige el pandeo alrededor de '+(gov===1?ax1:ax2),ok:okSl},{v:f0(Fb)+' N',l:'Fuerza por bulón · Z′ = '+f0(Zp)+' N',ok:okB},{v:nTot+' bulones',l:'Geometría de la unión',ok:okGeo}];
+ $('kpi').innerHTML=K.map(function(k){return '<div class="kpi '+(k.ok?'ok':'no')+'"><div class="kpi-val">'+k.v+'</div><div class="kpi-lbl">'+k.l+'</div></div>';}).join('');
+
+ var sEx=lb; C.sEx=sEx; if(ST.demo==='bolt'||ST.sl==null)ST.sl=sEx; syncSlider(); drawDemo();
+}
+
+// ================================================================
+// DIBUJOS: sección, elevaciones, cara con bulones
+// ================================================================
+function svgSection(n,t,d1,ax,rows,eb,D,br,bax){
+ var W=300,H=300,sc=Math.min(170/(n*t),170/d1),cx=W/2,cy=H/2+6;
+ // juntas paralelas a X: tablas apiladas en Y (horizontales)
+ var horiz=(ax==='X'),w=horiz?d1*sc:n*t*sc,h=horiz?n*t*sc:d1*sc,x0=cx-w/2,y0=cy-h/2;
+ var s='<svg class="tall" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg"><text x="'+(W/2)+'" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#333">Sección (planta)</text>';
+ for(var i=0;i<n;i++){if(horiz)s+='<rect x="'+x0+'" y="'+(y0+i*t*sc)+'" width="'+w+'" height="'+(t*sc)+'" fill="'+(i%2?'var(--wood2)':'var(--wood)')+'" stroke="var(--woodl)"/>';else s+='<rect x="'+(x0+i*t*sc)+'" y="'+y0+'" width="'+(t*sc)+'" height="'+h+'" fill="'+(i%2?'var(--wood2)':'var(--wood)')+'" stroke="var(--woodl)"/>';}
+ // bulones (líneas que atraviesan)
+ var sr=rows>1?(d1-2*eb)/(rows-1):0;
+ for(var r=0;r<rows;r++){var p=(rows>1?eb+r*sr:d1/2)*sc;if(horiz)s+='<line x1="'+(x0+p)+'" y1="'+(y0-8)+'" x2="'+(x0+p)+'" y2="'+(y0+h+8)+'" stroke="var(--bolt)" stroke-width="2.2"/>';else s+='<line x1="'+(x0-8)+'" y1="'+(y0+p)+'" x2="'+(x0+w+8)+'" y2="'+(y0+p)+'" stroke="var(--bolt)" stroke-width="2.2"/>';}
+ // ejes
+ s+='<line x1="'+(cx-w/2-30)+'" y1="'+cy+'" x2="'+(cx+w/2+30)+'" y2="'+cy+'" stroke="var(--red)" stroke-dasharray="6 3"/><text x="'+(cx+w/2+32)+'" y="'+(cy+4)+'" font-size="13" font-weight="700" fill="var(--red)">X</text>';
+ s+='<line x1="'+cx+'" y1="'+(cy+h/2+28)+'" x2="'+cx+'" y2="'+(cy-h/2-24)+'" stroke="var(--blue)" stroke-dasharray="6 3"/><text x="'+(cx+5)+'" y="'+(cy-h/2-14)+'" font-size="13" font-weight="700" fill="var(--blue)">Y</text>';
+ // cotas
+ s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="#555">'+(horiz?'d₁ = '+f0(d1)+' (en X) · d₂ = '+f0(n*t)+' (en Y)':'d₂ = '+f0(n*t)+' (en X) · d₁ = '+f0(d1)+' (en Y)')+'</text>';
+ if(br){var vert=(bax==='X');// pandeo alrededor de X desplaza en Y
+  if(vert)s+='<line x1="'+cx+'" y1="'+(y0-30)+'" x2="'+cx+'" y2="'+(y0-6)+'" stroke="#2a7" stroke-width="4"/><text x="'+(cx+8)+'" y="'+(y0-20)+'" font-size="10" fill="#2a7">riostra</text>';
+  else s+='<line x1="'+(x0-34)+'" y1="'+cy+'" x2="'+(x0-6)+'" y2="'+cy+'" stroke="#2a7" stroke-width="4"/><text x="'+(x0-34)+'" y="'+(cy-8)+'" font-size="10" fill="#2a7">riostra</text>';}
+ return s+'</svg>';
+}
+var VSYM={E:'emp',A:'art',G:'guía',L:'libre'};
+function svgElev(pl,L,title,lbl,axn){
+ var W=240,H=320,top=34,hh=250,sx=hh/L,cx=W/2-20,amp=34;
+ var s='<svg class="tall" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg"><text x="'+(W/2)+'" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#333">Pandeo '+title+'</text>';
+ s+='<line x1="'+cx+'" y1="'+top+'" x2="'+cx+'" y2="'+(top+hh)+'" stroke="#bbb" stroke-dasharray="3 3"/>';
+ if(pl.ok){var pts=[];for(var i=0;i<=60;i++){var x=L*i/60;pts.push((cx+amp*shapeAt(pl,x)).toFixed(1)+','+(top+hh-x*sx).toFixed(1));}
+  s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="var(--red)" stroke-width="3"/>';}
+ // vínculos
+ var s0=pl.segs[0],sN=pl.segs[pl.segs.length-1];
+ s+='<text x="'+(cx+10)+'" y="'+(top+hh+16)+'" font-size="10" fill="#555">base '+VSYM[s0.b]+'</text><text x="'+(cx+10)+'" y="'+(top-6)+'" font-size="10" fill="#555">cabeza '+VSYM[sN.t]+'</text>';
+ s+='<rect x="'+(cx-14)+'" y="'+(top+hh)+'" width="28" height="6" fill="#777"/>';
+ if(pl.segs.length>1){var yb=top+hh-pl.segs[0].x1*sx;s+='<line x1="'+(cx-40)+'" y1="'+yb+'" x2="'+(cx-6)+'" y2="'+yb+'" stroke="#2a7" stroke-width="4"/><text x="'+(cx-40)+'" y="'+(yb-5)+'" font-size="10" fill="#2a7">riostra</text>';}
+ // cotas de le por tramo
+ pl.segs.forEach(function(sg){var y1=top+hh-sg.x0*sx,y2=top+hh-sg.x1*sx,xx=W-46;s+='<line x1="'+xx+'" y1="'+y1+'" x2="'+xx+'" y2="'+y2+'" stroke="#888"/><line x1="'+(xx-4)+'" y1="'+y1+'" x2="'+(xx+4)+'" y2="'+y1+'" stroke="#888"/><line x1="'+(xx-4)+'" y1="'+y2+'" x2="'+(xx+4)+'" y2="'+y2+'" stroke="#888"/>';
+   s+='<text x="'+(xx+6)+'" y="'+((y1+y2)/2)+'" font-size="9.5" fill="#333">'+f0(sg.l)+'</text><text x="'+(xx+6)+'" y="'+((y1+y2)/2+12)+'" font-size="9" fill="#888">K='+f2(sg.ke)+'</text>';});
+ s+='<text x="'+(W/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--red)">'+lbl.replace('_','')+' = '+f0(pl.le)+' mm</text>';
+ return s+'</svg>';
+}
+function svgFace(L,d1,rows,eb,ee,lb,nb_,D){
+ var W=260,H=360,top=20,hh=300,sy=hh/L,sx=Math.min(120/d1,1.2),w=d1*sx,x0=(W-w)/2;
+ var s='<svg class="tall" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg"><rect x="'+x0+'" y="'+top+'" width="'+w+'" height="'+hh+'" fill="var(--wood)" stroke="var(--woodl)"/>';
+ var sr=rows>1?(d1-2*eb)/(rows-1):0, sp=nb_>1?(L-2*ee)/(nb_-1):0;
+ for(var r=0;r<rows;r++){var x=x0+(rows>1?eb+r*sr:d1/2)*sx;for(var i=0;i<nb_;i++){var y=top+hh-(ee+i*sp)*sy;s+='<circle cx="'+x+'" cy="'+y+'" r="'+Math.max(1.6,Math.min(3.5,D*sx/2))+'" fill="#fff" stroke="var(--bolt)" stroke-width="1.3"/>';}}
+ s+='<text x="'+(W/2)+'" y="'+(H-22)+'" text-anchor="middle" font-size="10" fill="#333">Cara de la columna (escala vertical comprimida)</text><text x="'+(W/2)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="#555">'+rows+' filas × '+nb_+' · l_b ≈ '+f0(sp)+' mm</text>';
+ return s+'</svg>';
+}
+
+// ================================================================
+// DEMOSTRACIÓN
+// ================================================================
+function slToS(v){if(v>=1000)return Infinity;if(v<=0)return 0;return 20*Math.pow(10,(v/1000)*Math.log10(4000/20));}
+function sToSl(s){if(s===Infinity)return 1000;if(s<=20)return 0;return Math.round(1000*Math.log10(s/20)/Math.log10(4000/20));}
+function curS(){return ST.demo==='free'?Infinity:(ST.demo==='rig'?0:ST.sl);}
+function syncSlider(){$('sl').value=sToSl(curS());document.querySelectorAll('#demoSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.m===ST.demo);});}
+function gam(s,c){var A1=c.t*c.d1,le=c.pl2.le;if(s===Infinity)return 0;if(s<=0)return 1;return 1/(1+Math.PI*Math.PI*c.E*A1*s/(c.K*le*le));}
+function drawDemo(){
+ if(!C)return; var c=C,n=c.n,t=c.t,d1=c.d1,d2=c.d2,L=c.L,s=curS(),g=gam(s,c);
+ var Ii=d1*t*t*t/12, ys=[]; for(var i=0;i<n;i++)ys.push(d2/2-t/2-i*t);
+ var Isum=n*Ii, Ist=0; ys.forEach(function(y){Ist+=d1*t*y*y;});
+ var Ief=Isum+g*Ist, I0=Isum, I1=Isum+Ist, le=c.pl2.le;
+ var PE=function(I){return Math.PI*Math.PI*c.Eminp*I/(le*le);};
+ $('slv').innerHTML=(s===Infinity?'∞ (sin bulones)':(s===0?'0 (unión rígida)':f0(s)+' mm'))+' · γ = '+f3(g);
+ // elevación: la columna vertical, tablas lado a lado en la dirección del pandeo
+ var W=520,H=444,top=52,hh=340,sy=hh/L,sxw=Math.min(18,140/d2*1)*1, tw=t*Math.min(1.1,150/d2), amp=46, cx=170;
+ var pl=c.pl2, dsh=function(x){return shapeAt(pl,x);};
+ var dslope=function(x){var h=L/400;return (dsh(Math.min(L,x+h))-dsh(Math.max(0,x-h)))/(Math.min(L,x+h)-Math.max(0,x-h));};
+ var slipScale=amp*0.55; // exageración visual del deslizamiento
+ var svg='<svg class="tall" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg"><text x="'+(W/2)+'" y="16" text-anchor="middle" font-size="11.5" font-weight="600" fill="#333">Pandeo alrededor del eje '+c.ax2+' (paralelo a las juntas) · deformación exagerada</text>';
+ var N=60;
+ for(i=0;i<n;i++){var zc=(i-(n-1)/2)*tw, left=[],right=[];
+  for(var k=0;k<=N;k++){var x=L*k/N, yv=top+hh-x*sy, off=amp*dsh(x), th=dslope(x)*L;
+   // desplazamiento vertical por giro: cada fibra se corre θ·[(z − z_i) + γ·a_i]
+   var sl_=amp*dslope(x)/sy*0.9, uL=sl_*(-tw/2+g*zc), uR=sl_*(tw/2+g*zc);
+   left.push((cx+zc-tw/2+off).toFixed(1)+','+(yv-uL).toFixed(1)); right.push((cx+zc+tw/2+off).toFixed(1)+','+(yv-uR).toFixed(1));}
+  svg+='<polygon points="'+left.concat(right.reverse()).join(' ')+'" fill="'+(i%2?'var(--wood2)':'var(--wood)')+'" stroke="var(--woodl)" stroke-width="1"/>';}
+ // bulones
+ if(s!==Infinity&&s>0){var nbs=Math.min(40,Math.floor(L/s));for(var kb=0;kb<=nbs;kb++){var xb=L/2+(kb-nbs/2)*s;if(xb<0||xb>L)continue;var off=amp*dsh(xb),yv2=top+hh-xb*sy;svg+='<line x1="'+(cx-(n/2)*tw+off-3)+'" y1="'+yv2+'" x2="'+(cx+(n/2)*tw+off+3)+'" y2="'+yv2+'" stroke="var(--bolt)" stroke-width="1.4"/>';}}
+ // vínculos y riostra
+ svg+='<rect x="'+(cx-n*tw/2-8)+'" y="'+(top+hh)+'" width="'+(n*tw+16)+'" height="7" fill="#777"/><polygon points="'+(cx-8)+','+(top-14)+' '+(cx+8)+','+(top-14)+' '+cx+','+(top-2)+'" fill="var(--red)"/><text x="'+(cx+12)+'" y="'+(top-4)+'" font-size="11" fill="var(--red)" font-weight="700">P</text>';
+ if(pl.segs.length>1){var yb=top+hh-pl.segs[0].x1*sy;svg+='<line x1="'+(cx-n*tw/2-50)+'" y1="'+yb+'" x2="'+(cx-n*tw/2-8)+'" y2="'+yb+'" stroke="#2a7" stroke-width="4"/><text x="'+(cx-n*tw/2-50)+'" y="'+(yb-6)+'" font-size="10" fill="#2a7">riostra</text>';}
+ // tensiones en la sección más curvada
+ var gx=360,gw=130,cy=top+120;svg+='<text x="'+(gx+gw/2)+'" y="'+(cy-80)+'" text-anchor="middle" font-size="10.5" font-weight="600" fill="#333">σ de flexión por el pandeo</text><line x1="'+(gx+gw/2)+'" y1="'+(cy-70)+'" x2="'+(gx+gw/2)+'" y2="'+(cy+70)+'" stroke="#999"/>';
+ var hz=140/d2, cmax=0; ys.forEach(function(y){cmax=Math.max(cmax,Math.abs(g*y)+t/2);}); var scs=55/cmax;
+ ys.forEach(function(y){var zT=y+t/2,zB=y-t/2,sT=(g*y+(zT-y))*scs,sB=(g*y+(zB-y))*scs,yT=cy-zT*hz,yB=cy-zB*hz,xm=gx+gw/2;
+  svg+='<polygon points="'+xm+','+yT+' '+(xm-sT)+','+yT+' '+(xm-sB)+','+yB+' '+xm+','+yB+'" fill="rgba(225,6,0,.14)" stroke="var(--red)" stroke-width="1.1"/><line x1="'+(gx+8)+'" y1="'+yB+'" x2="'+(gx+gw-8)+'" y2="'+yB+'" stroke="#ccc" stroke-dasharray="2 2"/>';});
+ svg+='<text x="'+(gx+gw/2)+'" y="'+(cy+86)+'" text-anchor="middle" font-size="9.5" fill="#777">un triángulo por tabla ↔ uno solo</text>';
+ svg+='</svg>';
+ $('demoSvg').innerHTML=svg;
+ // diagrama de corte a lo largo de la altura: V = P·y′ con imperfección l/300
+ var e0=L/300, PEg=PE(Ief), amp2=c.P<PEg?e0/(1-c.P/PEg):NaN, Vx=[], Vm=0;
+ for(var j=0;j<=80;j++){var xx=L*j/80, v=c.P*amp2*dslope(xx);Vx.push([xx,v]);if(isFinite(v))Vm=Math.max(Vm,Math.abs(v));}
+ var Wv=300,Hv=430,t0=36,hv=340,sv=hv/L,xm=Wv/2,scV=110/Math.max(Vm,c.Vef,1);
+ var sv2='<svg class="tall" viewBox="0 0 '+Wv+' '+Hv+'" xmlns="http://www.w3.org/2000/svg"><text x="'+(Wv/2)+'" y="16" text-anchor="middle" font-size="11.5" font-weight="600" fill="#333">Corte a lo largo de la altura</text><line x1="'+xm+'" y1="'+t0+'" x2="'+xm+'" y2="'+(t0+hv)+'" stroke="#999"/>';
+ if(isFinite(amp2)){sv2+='<polyline points="'+Vx.map(function(p){return (xm+p[1]*scV).toFixed(1)+','+(t0+hv-p[0]*sv).toFixed(1);}).join(' ')+'" fill="none" stroke="var(--red)" stroke-width="2.4"/>';}
+ sv2+='<rect x="'+(xm-c.Vef*scV)+'" y="'+t0+'" width="'+(2*c.Vef*scV)+'" height="'+hv+'" fill="rgba(26,95,168,.08)" stroke="var(--blue)" stroke-dasharray="5 3"/>';
+ sv2+='<text x="'+(Wv/2)+'" y="'+(Hv-24)+'" text-anchor="middle" font-size="10" fill="var(--blue)">V_i,ef = P/(60·C_P) = ±'+f0(c.Vef)+' N (reglamento)</text>';
+ sv2+='<text x="'+(Wv/2)+'" y="'+(Hv-8)+'" text-anchor="middle" font-size="10" fill="var(--red)">'+(isFinite(amp2)?'V = P·y′ con e₀ = l/300: máx '+f0(Vm)+' N':'P ≥ P_E: la columna pandea')+'</text>';
+ $('demoV').innerHTML=sv2+'</svg>';
+ // comparación
+ var rows=[['Rigidez EI (eje '+c.ax2+')',Ief/I0,I1/I0,'× la suma de las tablas · máx '+f2(I1/I0)+'×'],
+  ['Carga crítica P_E',PE(Ief),null,'N · sueltas '+f0(PE(I0))+' · rígida '+f0(PE(I1))],
+  ['P admisible CIRSOC',null,null,''],['Corte V_i,ef',c.Vef,null,'N (C<sub>P</sub> con K<sub>f</sub> = 0,75)']];
+ $('demoCmp').innerHTML=
+  '<div><div class="l">Rigidez EI alrededor de '+c.ax2+'</div><div class="v">'+f2(Ief/I0)+'×</div><div class="r">la suma de las tablas · máx '+f2(I1/I0)+'× ('+n+'²)</div></div>'+
+  '<div><div class="l">Carga crítica de Euler P<sub>E</sub></div><div class="v">'+f0(PE(Ief))+' N</div><div class="r">sueltas '+f0(PE(I0))+' · rígida '+f0(PE(I1))+' (con E′mín)</div></div>'+
+  '<div class="'+(ST.demo==='free'?'on':'')+'"><div class="l">P adm · tablas sueltas</div><div class="v" style="color:'+(c.Pfree>=c.P?'var(--ok)':'var(--fail)')+'">'+f0(c.Pfree)+' N</div><div class="r">n × F*c · C<sub>P</sub>(l<sub>e2</sub>/t) · t·d₁</div></div>'+
+  '<div class="'+(ST.demo==='rig'?'on':(ST.demo==='bolt'?'on':''))+'"><div class="l">P adm · abulonada / maciza</div><div class="v" style="color:'+(c.Pbolt>=c.P?'var(--ok)':'var(--fail)')+'">'+f0(c.Pbolt)+' N</div><div class="r">K<sub>f</sub> = 0,75 · maciza (K<sub>f</sub> = 1): '+f0(c.Prig)+' N</div></div>';
+ var txt;
+ if(ST.demo==='free')txt='<b>Tablas sueltas y sin fricción.</b> Cada tabla pandea alrededor de <b>su propio eje</b>: tiene compresión de un lado y tracción del otro, y las caras en contacto se deslizan. Por eso arriba y abajo se ve el escalón entre tablas. La rigidez es la suma de las tablas, y la esbeltez de cada una es l<sub>e</sub>/t, enorme. Es lo que el art. 3.3.2 manda usar si la unión no cumple: la suma de las resistencias individuales.';
+ else if(ST.demo==='rig')txt='<b>Unión rígida.</b> Las juntas no deslizan y la sección trabaja como una pieza maciza de espesor d₂ = n·t, con un solo eje neutro. La rigidez sube '+n+'² = '+(n*n)+' veces y la esbeltez baja de l<sub>e</sub>/t a l<sub>e</sub>/d₂.';
+ else txt='<b>Bulones a la separación s.</b> Los bulones toman el corte que aparece al curvarse la columna, pero ceden un poco (γ = 246·D<sup>1,5</sup> por plano). La sección queda entre las dos anteriores, con γ = '+f3(g)+'. El reglamento resuelve esto con K<sub>f</sub> = 0,75 sobre C<sub>P</sub> y verifica los bulones con V<sub>i,ef</sub>.';
+ txt+=NOTA('<b>¿De dónde sale el corte en una columna?</b> No hay carga transversal: el corte aparece porque la columna se curva. Una columna real tiene una desviación inicial (el reglamento admite hasta l/300), que la carga amplifica. La componente de P perpendicular al eje deformado, V = P·y′, es máxima donde la pendiente es máxima (cerca de los apoyos y de la riostra) y nula donde la deformada es máxima. El reglamento lo reemplaza por un valor constante, V<sub>i,ef</sub> = P/(60·C<sub>P</sub>), en toda la altura.','blue');
+ $('demoTxt').innerHTML=txt;
+}
+
+// ================================================================
+// INICIO
+// ================================================================
+function resetAll(){
+ ['P','L','t','d1','ba','rows','lb','eb','ee'].forEach(function(k){$(k).value=DEF[k];});
+ ['CD','temp','esp','ax','vb','vt','bax'].forEach(function(k){$(k).value=DEF[k];});
+ $('br').checked=DEF.br; setEspecie(DEF.esp); ST.n=DEF.n; ST.D=DEF.D; ST.demo='bolt'; ST.sl=null; renderChips(); recalc();
+}
+document.addEventListener('DOMContentLoaded',function(){
+ ['P','L','t','d1','ba','rows','lb','eb','ee'].forEach(function(k){$(k).addEventListener('input',recalc);});
+ ['CD','temp','ax','vb','vt','bax','br','lat'].forEach(function(k){$(k).addEventListener('change',recalc);});
+ $('esp').addEventListener('change',function(){if(this.value!=='cus')setEspecie(this.value);recalc();});
+ MAT.forEach(function(m){$(m).addEventListener('input',function(){$('esp').value='cus';recalc();});});
+ document.querySelectorAll('#demoSeg button').forEach(function(b){b.onclick=function(){ST.demo=b.dataset.m;if(ST.demo==='bolt')ST.sl=C.sEx;syncSlider();drawDemo();};});
+ $('sl').addEventListener('input',function(){var s=slToS(parseFloat(this.value));ST.demo=s===Infinity?'free':(s===0?'rig':'custom');if(ST.demo==='custom')ST.sl=s;document.querySelectorAll('#demoSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.m===ST.demo);});drawDemo();});
+ resetAll();
+});
+</script>
+</body>
+</html>
