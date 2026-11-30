@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tirante traccionado y empalmes — CIRSOC 601·2016 | Sibratech</title>
+<meta name="description" content="Ejercicio interactivo: dimensionamiento de un tirante de madera y de su empalme con chapas y bulones, cubrejuntas de madera y bulones, y cubrejuntas con clavos, según CIRSOC 601-2016 y Suplementos 2020.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#E10600; --red-bg:#fff0f0; --red-dk:#b80400;
+  --ok:#1a7f40; --ok-bg:#eafaf1; --fail:#c0392b; --fail-bg:#fdecea;
+  --blue:#1a5fa8; --blue-bg:#eaf1fb; --grey:#f4f4f6; --border:#dde1e7;
+  --text:#1a1a1a; --text2:#555; --sidebar-w:300px;
+  --wood:#e6cfa3; --wood2:#d9bb85; --woodl:#8a6a3a; --bolt:#2b2f36; --steel:#b5bcc3;
+  --font-head:'Jost','Century Gothic',system-ui,sans-serif; --font-body:'Jost','Century Gothic',system-ui,sans-serif; --font-mono:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-body);background:#f0f2f5;color:var(--text);font-size:13px}
+h1,h2,h3,h4,h5{font-family:var(--font-head)}
+input,select,button{font-family:inherit;font-size:12px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:#1a1a1a;color:#f0f0f0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#444 #1a1a1a}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid #2a2a2a;display:flex;align-items:center;gap:10px;text-decoration:none}
+.mosaic{display:grid;grid-template-columns:repeat(3,10px);grid-template-rows:repeat(3,10px);gap:2px;flex-shrink:0}
+.mosaic span{display:block}
+.sb-logo .logo-text{line-height:1.15}
+.sb-logo .logo-text b{font-family:var(--font-head);font-size:16px;font-weight:700;letter-spacing:.02em;color:#fff;display:block}
+.sb-logo .logo-text b em{color:var(--red);font-style:normal}
+.sb-logo .logo-text small{display:block;font-size:6px;letter-spacing:.44em;color:#9AA0A0;margin:1px 0 4px}
+.sb-logo .logo-text span{font-size:9px;color:#aaa;letter-spacing:.5px}
+.sb-section{padding:12px 14px 10px;border-bottom:1px solid #252525}
+.sb-section-title{font-family:var(--font-head);font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#888;margin-bottom:8px}
+.sb-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.sb-row label{font-size:11px;color:#aaa;min-width:92px;flex-shrink:0}
+.sb-row input,.sb-row select,.sb-two input,.sb-two select,.sb-three input{flex:1;width:100%;background:#2a2a2a;border:1px solid #3a3a3a;color:#f0f0f0;border-radius:4px;padding:5px 8px;outline:none;min-width:0}
+.sb-row input:focus,.sb-row select:focus,.sb-two input:focus,.sb-two select:focus,.sb-three input:focus{border-color:var(--red)}
+input[type=number]{text-align:right}
+select option{background:#2a2a2a}
+.sb-two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.sb-three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:6px}
+.sb-two label,.sb-three label{font-size:10px;color:#aaa;display:block;margin-bottom:2px}
+.chip-row{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:6px}
+.pchip{font-family:var(--font-head);font-size:10px;font-weight:600;background:#2a2a2a;border:1.5px solid #3a3a3a;border-radius:5px;padding:3px 7px;cursor:pointer;color:#ccc;line-height:1.2;transition:all .12s}
+.pchip .pp{display:block;font-size:8px;font-weight:400;color:#888;font-family:var(--font-mono)}
+.pchip:hover{border-color:#888;color:#fff}
+.pchip.sel{background:var(--red);border-color:var(--red);color:#fff}
+.pchip.sel .pp{color:rgba(255,255,255,.75)}
+.chip-lbl{font-size:10px;color:#bbb;margin:2px 0 4px}
+.info-box{background:#111;border:1px solid #2a2a2a;border-radius:5px;padding:7px 9px;font-family:var(--font-mono);font-size:9.5px;color:#aaa;line-height:1.55;margin-bottom:6px}
+.info-box strong{color:#e8c060}
+.sb-note{background:#111;border:1px solid #2a2a2a;color:#999;font-size:10px;border-radius:5px;padding:6px 9px;line-height:1.45}
+.btn-calc{width:100%;background:var(--red);color:#fff;border:none;border-radius:6px;padding:10px;font-family:var(--font-head);font-size:12px;font-weight:700;letter-spacing:.5px;cursor:pointer}
+.btn-calc:hover{background:var(--red-dk)}
+.btn-sec{width:100%;margin-top:6px;background:#2a2a2a;color:#ddd;border:1px solid #3a3a3a;border-radius:6px;padding:8px;font-family:var(--font-head);font-size:11px;font-weight:600;cursor:pointer}
+.btn-sec:hover{border-color:#888}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:#fff;border-bottom:3px solid var(--red);padding:14px 24px 12px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.topbar h1{font-size:17px;font-weight:800}
+.topbar h1 span{color:var(--red)}
+.topbar .sub{font-size:11px;color:#888;letter-spacing:.3px;margin-top:1px}
+.topbar .badge{margin-left:auto;background:var(--grey);border:1px solid var(--border);border-radius:5px;padding:5px 12px;font-size:10px;font-weight:700;color:#555;letter-spacing:.5px}
+.topbar a.back{font-size:10px;font-weight:700;color:var(--red);text-decoration:none;letter-spacing:.4px}
+.tabs{display:flex;gap:0;background:#fff;border-bottom:1px solid var(--border);padding:0 24px;position:sticky;top:0;z-index:5;overflow-x:auto}
+.tabs button{background:none;border:none;border-bottom:3px solid transparent;padding:11px 14px;font-family:var(--font-head);font-size:11.5px;font-weight:700;color:#777;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--red);border-bottom-color:var(--red)}
+.tab-pane{padding:20px 24px 40px;display:none}
+.tab-pane.on{display:block}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 24px;padding-top:18px}
+.kpi{border-radius:8px;padding:12px 14px;border:1px solid var(--border);background:#fff;cursor:pointer}
+.kpi.ok{background:#f0fbf4;border-color:#a0d8b4}
+.kpi.no{background:#fff5f5;border-color:#f5c0c0}
+.kpi-val{font-size:17px;font-weight:700}
+.kpi-lbl{font-size:10px;color:var(--text2);margin-top:2px}
+.card{background:#fff;border-radius:8px;border:1px solid var(--border);margin-bottom:16px;overflow:hidden}
+.card-head{padding:11px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--grey);flex-wrap:wrap}
+.card-head h3{font-size:12.5px;font-weight:700;letter-spacing:.2px}
+.card-head .refs{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.card-body{padding:14px 16px}
+.enun p{font-size:12.5px;line-height:1.6;margin:0 0 6px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+th{background:var(--grey);font-size:10px;font-weight:700;letter-spacing:.3px;padding:6px 8px;text-align:left;border-bottom:2px solid var(--border);color:var(--text2)}
+td{padding:5px 8px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+td.hi{font-family:var(--font-mono);font-weight:600}
+td.okc{color:var(--ok);font-weight:700}
+td.noc{color:var(--fail);font-weight:700}
+tr.gov td{background:#fff8e6;font-weight:700}
+tr.sel td{background:#eef6ff}
+.fm{background:var(--grey);border-left:3px solid var(--red);border-radius:0 5px 5px 0;padding:8px 12px;margin:7px 0;font-family:var(--font-mono);font-size:11.5px;line-height:1.7;overflow-x:auto}
+.fm-lbl{font-family:var(--font-head);font-size:10px;font-weight:700;color:var(--text2);margin-bottom:3px;text-transform:uppercase;letter-spacing:.3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fm-res{color:var(--red);font-weight:700;margin-top:2px;font-size:12px}
+.vr{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:6px;margin:6px 0;font-size:11.5px;flex-wrap:wrap}
+.vr.ok{background:var(--ok-bg)}.vr.fail{background:var(--fail-bg)}
+.vb{font-size:10px;font-weight:700;letter-spacing:.5px;padding:3px 8px;border-radius:4px;flex-shrink:0}
+.vb.ok{background:var(--ok);color:#fff}.vb.fail{background:var(--fail);color:#fff}
+.vr-txt{font-family:var(--font-mono);font-size:11px;flex:1}
+.vr-val{font-family:var(--font-mono);font-weight:600;font-size:11.5px;margin-left:auto}
+.nota{background:#f8f9fb;border:1px solid var(--border);border-radius:5px;padding:7px 10px;margin:6px 0;font-size:11.5px;color:var(--text2);line-height:1.55}
+.nota.blue{background:var(--blue-bg);border-color:#b8d0f0;color:#1a3a6a}
+.nota.warn{background:#fffbea;border-color:#e8d060;color:#6a4a00}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.flow{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.flow li{background:var(--grey);border-radius:6px;padding:8px 10px;font-size:11.5px;display:flex;gap:8px;align-items:flex-start}
+.flow b{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:10.5px}
+.bars .br{display:grid;grid-template-columns:44px 1fr 120px;gap:8px;align-items:center;font-size:11.5px;padding:2px 0}
+.bars .bt{height:12px;background:#f0f0f0;border-radius:2px;overflow:hidden}
+.bars .bf{display:block;height:100%;background:#b9bec4}
+.bars .br.g .bf{background:var(--red)}
+.bars .bv{font-family:var(--font-mono);text-align:right}
+.bars .br.g .bv{font-weight:700}
+.summ{background:#fff;border-radius:8px;border:2px solid var(--red);overflow:hidden}
+.summ h3{background:var(--red);color:#fff;font-size:12px;font-weight:700;letter-spacing:.5px;padding:10px 16px}
+.summ table{margin:0}
+.summ td,.summ th{padding:8px 12px}
+.drawing{overflow-x:auto;padding:4px 0}
+.drawing svg{display:block;width:100%;height:auto;min-width:640px}
+svg text{font-family:var(--font-mono)}
+.nb{display:inline-flex;align-items:center;background:var(--blue-bg);border:1px solid #b8d0f0;border-radius:4px;padding:1px 7px;font-family:var(--font-head);font-size:9.5px;font-weight:700;color:var(--blue);cursor:pointer;white-space:nowrap;transition:all .12s;text-transform:none;letter-spacing:0}
+.nb:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.nb.cx{background:#f3f0fa;border-color:#d4c8ee;color:#5a3f9e}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-box{background:#fff;border-radius:10px;width:min(700px,94vw);max-height:88vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.modal-hdr{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff}
+.modal-hdr .mbadge{background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:4px 10px;border-radius:4px;white-space:nowrap}
+.modal-hdr .mtitle{font-size:14px;font-weight:700}
+.modal-hdr button{margin-left:auto;background:none;border:none;cursor:pointer;font-size:20px;color:#888;line-height:1}
+.modal-content{padding:16px 18px;font-size:12.5px;line-height:1.6}
+.modal-content p{margin:0 0 8px}
+.modal-form{background:#f4f6f9;border-radius:5px;padding:10px 14px;font-family:var(--font-mono);font-size:11px;white-space:pre-wrap;margin:10px 0;border-left:3px solid var(--blue)}
+.modal-note{background:#fffce8;border:1px solid #e8d870;border-radius:5px;padding:8px 12px;margin:10px 0;font-size:11.5px;color:#5a4800}
+.modal-table{border-collapse:collapse;width:100%;font-size:11.5px;margin:10px 0}
+.modal-table th,.modal-table td{border:1px solid var(--border);padding:4px 7px}
+.modal-src{font-size:11px;color:#777;border-top:1px solid var(--border);padding-top:8px;margin-top:10px}
+.modal-src a{color:var(--blue)}
+@media(max-width:900px){.app{flex-direction:column}.sidebar{width:100%;min-width:0;height:auto;position:static}.kpi-row{grid-template-columns:repeat(2,1fr)}.grid2,.flow{grid-template-columns:1fr 1fr}}
+@media print{.sidebar,.tabs,.btn-calc{display:none}.tab-pane{display:block!important}body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal-box">
+    <div class="modal-hdr"><span class="mbadge" id="m-badge"></span><span class="mtitle" id="m-title"></span><button onclick="closeModalDirect()" aria-label="Cerrar">✕</button></div>
+    <div class="modal-content" id="m-body"></div>
+  </div>
+</div>
+
+<div class="app">
+<aside class="sidebar">
+  <a class="sb-logo" href="../../cursos-charlas/metalica-madera/" title="Sibratech Group — volver al curso">
+    <div class="mosaic"><span style="background:#E10600"></span><span style="background:#E10600"></span><span style="background:#f0f0f0"></span><span style="background:#E10600"></span><span style="background:#f0f0f0"></span><span style="background:#9AA0A0"></span><span style="background:#f0f0f0"></span><span style="background:#9AA0A0"></span><span style="background:#9AA0A0"></span></div>
+    <div class="logo-text"><b><em>SIBRA</em>TECH</b><small>GROUP</small><span>CIRSOC 601 · 2016 · Suplementos 2020</span></div>
+  </a>
+
+  <div class="sb-section">
+    <div class="sb-section-title">Solicitación y servicio</div>
+    <div class="sb-row"><label>Tracción T (N)</label><input type="number" id="T" value="32000" step="500" min="100"></div>
+    <div class="sb-row"><label>C<sub>D</sub> (duración)</label>
+      <select id="CD"><option value="0.9">0,90 · permanente</option><option value="1" selected>1,00 · sobrecarga de uso</option><option value="1.15">1,15 · 2 meses</option><option value="1.25">1,25 · 7 días</option><option value="1.6">1,60 · viento / sismo</option></select></div>
+    <div class="sb-row"><label>Temperatura</label>
+      <select id="temp"><option value="0">T ≤ 40 °C</option><option value="1" selected>40 °C &lt; T ≤ 52 °C</option></select></div>
+    <div class="sb-row"><label>Servicio</label><select disabled><option>Seco · C<sub>M</sub> = 1</option></select></div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-title">Madera</div>
+    <div class="sb-row"><label>Especie / clase</label>
+      <select id="esp">
+        <option value="pt1" selected>Pino taeda/elliotti · clase 1</option>
+        <option value="pp1">Pino paraná · clase 1</option>
+        <option value="pp2">Pino paraná · clase 2</option>
+        <option value="pp3">Pino paraná · clase 3</option>
+        <option value="cus">Personalizado</option>
+      </select></div>
+    <div class="sb-three">
+      <div><label>Ft</label><input type="number" id="Ft" step="0.1"></div>
+      <div><label>Fv</label><input type="number" id="Fv" step="0.05"></div>
+      <div><label>E</label><input type="number" id="E" step="100"></div>
+      <div><label>G</label><input type="number" id="G" step="0.01"></div>
+      <div><label>ρ0,05</label><input type="number" id="rho" step="10"></div>
+    </div>
+    <div class="sb-note">N/mm² y kg/m³. Al editar un valor la especie pasa a «Personalizado».</div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-title">Tirante</div>
+    <div class="chip-lbl">Espesor b (pulgadas)</div><div class="chip-row" id="ch-b"></div>
+    <div class="chip-lbl">Altura d (pulgadas)</div><div class="chip-row" id="ch-d"></div>
+    <div id="tirInfo" class="info-box"></div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-title">Empalmes A y B · bulones F-24</div>
+    <div class="chip-lbl">Diámetro D</div><div class="chip-row" id="ch-D"></div>
+    <div class="sb-two">
+      <div><label>Filas de bulones</label><input type="number" id="rows" value="3" min="1" max="6" step="1"></div>
+      <div><label>Chapa A: altura (″)</label><input type="number" id="hA" value="6" min="2" max="12" step="1"></div>
+    </div>
+    <div class="chip-lbl">Chapa A: espesor</div><div class="chip-row" id="ch-tA"></div>
+    <div class="chip-lbl">Cubrejunta B: espesor (pulgadas)</div><div class="chip-row" id="ch-tB"></div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-title">Empalme C · clavos</div>
+    <div class="sb-two">
+      <div><label>Ø clavo (mm)</label><select id="Dn"><option value="3.06">3,06 · 2½″</option><option value="3.40">3,40 · 2½″</option><option value="3.76" selected>3,76 · 3″</option><option value="4.19">4,19 · 3½″</option><option value="4.57">4,57 · 4″</option></select></div>
+      <div><label>Largo (mm)</label><input type="number" id="Ln" value="76.2" step="0.1"></div>
+    </div>
+    <div class="sb-row"><label>Filas de clavos</label><input type="number" id="rowsC" value="9" min="2" max="30" step="1"></div>
+    <div class="sb-note">Clavos desde ambas cubrejuntas, en tresbolillo, columnas a 15D. Las cubrejuntas son las de B.</div>
+  </div>
+
+  <div class="sb-section">
+    <button class="btn-calc" onclick="recalc()">⟳ Recalcular todo</button>
+    <button class="btn-sec" onclick="resetAll()">↺ Volver a los datos del ejercicio</button>
+    <button class="btn-sec" onclick="window.print()">⎙ Imprimir / PDF</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1>Tirante traccionado y <span>su empalme</span></h1>
+      <div class="sub">Memoria de cálculo interactiva · Estructuras de Madera · Ejercicio N° 1 y 1 bis</div>
+    </div>
+    <a class="back" href="../../cursos-charlas/metalica-madera/">← Volver al curso</a>
+    <div class="badge">CIRSOC 601 · 2016</div>
+  </div>
+  <div class="kpi-row" id="kpi"></div>
+  <div class="tabs" id="tabs">
+    <button data-t="t0" class="on">Enunciado y tirante</button>
+    <button data-t="tA">A · Chapas + bulones</button>
+    <button data-t="tB">B · Madera + bulones</button>
+    <button data-t="tC">C · Madera + clavos</button>
+    <button data-t="tR">Resumen</button>
+  </div>
+
+  <div class="tab-pane on" id="t0">
+    <div class="card"><div class="card-head"><h3>Enunciado</h3></div><div class="card-body enun" id="c0"></div></div>
+    <div class="card"><div class="card-head"><h3>Valores de diseño de referencia y factores</h3><span class="refs"><button class="nb" onclick="openModal('S113')">Supl. 1</button><button class="nb" onclick="openModal('T431')">Tabla 4.3-1</button><button class="nb" onclick="openModal('S41')">Supl. 4</button></span></div><div class="card-body" id="c00"></div></div>
+    <div class="card"><div class="card-head"><h3>1. Dimensionamiento del tirante</h3><span class="refs"><button class="nb" onclick="openModal('A341')">Art. 3.4.1</button><button class="nb" onclick="openModal('A31')">Art. 3.1</button><button class="nb" onclick="openModal('E431')">Expr. 4.3-1</button></span></div><div class="card-body" id="c1"></div></div>
+  </div>
+  <div class="tab-pane" id="tA"></div>
+  <div class="tab-pane" id="tB"></div>
+  <div class="tab-pane" id="tC"></div>
+  <div class="tab-pane" id="tR"></div>
+  <div style="padding:0 24px 30px"><div class="nota">Material didáctico de la cátedra. Los botones azules abren un resumen del artículo o tabla del <b>Reglamento CIRSOC 601-2016</b> o de sus <b>Suplementos (edición 2020)</b>, con el enlace a la página del PDF oficial de INTI. Los violetas son criterios complementarios. Los dibujos son esquemas propios.</div></div>
+</main>
+</div>
+
+<script>
+// ================================================================
+// REFERENCIAS NORMATIVAS
+// ================================================================
+var R_WEB='https://www.inti.gob.ar/assets/uploads/files/cirsoc/aprobados%20en%202016/CIRSOC601-completo.pdf';
+var S_WEB='https://www.inti.gob.ar/assets/uploads/files/cirsoc/area600/Suplementos%20del%20CIRSOC%20601-2020.pdf';
+function srcR(p){return '<div class="modal-src">Reglamento CIRSOC 601-2016 · <a href="'+R_WEB+'#page='+p+'" target="_blank" rel="noopener">abrir el PDF oficial en la pág. '+p+'</a></div>';}
+function srcS(p){return '<div class="modal-src">Suplementos CIRSOC 601, edición 2020 · <a href="'+S_WEB+'#page='+p+'" target="_blank" rel="noopener">abrir el PDF oficial en la pág. '+p+'</a></div>';}
+var NORMAS={
+ S113:{badge:'Suplemento 1',title:'Valores de diseño de referencia',body:
+  '<table class="modal-table"><tr><th>Especie</th><th>Ft</th><th>Fv</th><th>E</th><th>ρ0,05</th><th>Tabla</th></tr>'+
+  '<tr><td>Pino taeda/elliotti clase 1 (IRAM 9670)</td><td>3,7</td><td>0,7</td><td>7700</td><td>420</td><td>S.1.1.3-3/-4</td></tr>'+
+  '<tr><td>Pino paraná clase 1</td><td>6,3</td><td>1,1</td><td>13300</td><td>440</td><td>S.1.1.1-3/-4</td></tr>'+
+  '<tr><td>Pino paraná clase 2</td><td>4,1</td><td>0,7</td><td>11400</td><td>390</td><td>S.1.1.1-3/-4</td></tr>'+
+  '<tr><td>Pino paraná clase 3</td><td>3,1</td><td>0,6</td><td>10000</td><td>390</td><td>S.1.1.1-3/-4</td></tr></table>'+
+  '<p>Tensiones y módulo E (valor medio) en N/mm²; densidad característica en kg/m³.</p>'+srcS(27)},
+ T431:{badge:'Tablas 4.3-1 a 4.3-4',title:'Factores de ajuste de la madera aserrada',body:
+  '<div class="modal-form">F′t = Ft · CD · CM · Ct · CF\nF′v = Fv · CD · CM · Ct\nE′  = E · CM · Ct</div>'+
+  '<p><b>C<sub>D</sub></b> (Tabla 4.3-2): permanente 0,9 · sobrecarga de uso 1,0 · 2 meses 1,15 · 7 días 1,25 · viento o sismo 1,6. En una combinación rige el de la carga de menor duración; hay que revisar todas las combinaciones.</p>'+
+  '<p><b>C<sub>M</sub></b> (Tabla 4.3-3): estado seco → 1. <b>C<sub>t</sub></b> (Tabla 4.3-4), 40 °C &lt; T ≤ 52 °C: Ft y E → 0,9; Fb, Fv, Fc y Fc⊥ → 0,8 en estado seco.</p>'+srcR(75)},
+ E431:{badge:'Expr. 4.3-1',title:'Factor de tamaño CF',body:'<div class="modal-form">CF = (150 / d)^0,2 ≤ 1,3</div><p>En tracción, d es la mayor dimensión transversal de la sección (mm).</p>'+srcR(79)},
+ A31:{badge:'Art. 3.1',title:'Sección neta y mínimos',body:'<p>La capacidad se calcula con la <b>sección neta</b>, descontando los orificios. En tresbolillo, dos fijaciones de filas vecinas pertenecen a la misma sección si están a menos de <b>4D</b> en la dirección de las fibras.</p><p>Miembros simples: espesor mínimo <b>25 mm</b> y sección mínima <b>1875 mm²</b>. Se calcula con las dimensiones reales.</p>'+srcR(42)},
+ A341:{badge:'Art. 3.4.1',title:'Tracción paralela a las fibras',body:'<p>f<sub>t</sub> = T / A<sub>net</sub> ≤ F′<sub>t</sub>. En la zona de uniones la sección neta suele gobernar más que la unión.</p>'+srcR(68)},
+ A82:{badge:'Art. 8.2',title:'Bulones y clavos',body:'<p><b>Bulones:</b> pre-perforación hasta 8 % mayor que D en madera seca; arandelas de Ø 3D y espesor 0,3D. Al menos 2 fijaciones por unión. Las piezas de acero se diseñan con el reglamento de acero.</p><p><b>Clavos:</b> penetración mínima en el miembro que contiene la punta: <b>6D</b> con carga lateral.</p>'+srcR(103)},
+ T821:{badge:'Tabla 8.2-1',title:'Distancias mínimas, D ≥ 6,35 mm',body:'<table class="modal-table"><tr><th>Carga paralela a las fibras</th><th>Mínimo</th></tr><tr><td>Al borde</td><td>3D</td></tr><tr><td>Al extremo cargado (tracción)</td><td>7D</td></tr><tr><td>En una fila</td><td>7D</td></tr><tr><td>Entre filas</td><td>4D</td></tr></table><p>Nota (2): con placas laterales de acero, la separación entre filas externas no debe superar <b>127 mm</b>.</p>'+srcR(106)},
+ T822:{badge:'Tabla 8.2-2',title:'Distancias mínimas, clavos (D &lt; 6,35 mm)',body:'<p>Sin pre-perforación, carga paralela: al borde 5D · al extremo cargado <b>15D</b> · en una fila <b>15D</b> · entre filas alineadas 5D, en tresbolillo <b>2,5D</b>.</p>'+srcR(107)},
+ T8211:{badge:'Tabla 8.2.1.1-1',title:'Modos de rotura de uniones tipo clavija',body:
+  '<div class="modal-form">              una sección de corte        dos secciones de corte\nIm    D·lm·Fem / Rd               D·lm·Fem / Rd\nIs    D·ls·Fes / Rd               2·D·ls·Fes / Rd\nII    k1·D·ls·Fes / Rd            —\nIIIm  k2·D·lm·Fem/[(1+2Re)Rd]     —\nIIIs  k3·D·ls·Fem/[(2+Re)Rd]      2·k3·D·ls·Fem/[(2+Re)Rd]\nIV    D²/Rd·√[2FemFyb/(3(1+Re))]  2·D²/Rd·√[2FemFyb/(3(1+Re))]\n\nRe = Fem/Fes   Rt = lm/ls\nk1 = [√(Re+2Re²(1+Rt+Rt²)+Rt²Re³) − Re(1+Rt)]/(1+Re)\nk2 = −1 + √[2(1+Re) + 2Fyb(1+2Re)D²/(3Fem·lm²)]\nk3 = −1 + √[2(1+Re)/Re + 2Fyb(2+Re)D²/(3Fem·ls²)]</div><p>Z es el menor valor de los modos posibles.</p>'+srcR(111)},
+ T8212:{badge:'Tabla 8.2.1.1-2',title:'Coeficiente de reducción Rd',body:'<div class="modal-form">6,35 ≤ D ≤ 25,4 mm:  Im, Is → 4Kθ   II → 3,6Kθ   IIIm, IIIs, IV → 3,2Kθ\nD &lt; 6,35 mm:  KD = 2,2 (D ≤ 4,3)  ·  0,38D + 0,56 (4,3 &lt; D &lt; 6,35)</div><p>Carga paralela a las fibras: θ = 0°, Kθ = 1.</p>'+srcR(112)},
+ T8221:{badge:'Tabla 8.2.1.2-1',title:'Factores de ajuste de uniones',body:'<div class="modal-form">Z′ = Z · CD · CM · Ct · Cg · Ctn</div><p>C<sub>M</sub> (Tabla 8.2.1.2-2): construida seca y en servicio seco → 1. C<sub>t</sub> (Tabla 8.2.1.2-3), estado seco: T ≤ 40 °C → 1,0 · 40 &lt; T ≤ 52 °C → <b>0,8</b>. Sin clavado oblicuo, C<sub>tn</sub> = 1.</p>'+srcR(113)},
+ E8221:{badge:'Expr. 8.2.1.2-1',title:'Factor de acción de grupo Cg',body:'<div class="modal-form">Cg = [m(1 − m^2n) / (n[(1 + REA·m^n)(1 + m) − 1 + m^2n])] · [(1 + REA)/(1 − m)]\nu = 1 + γ·(s/2)·(1/EmAm + 1/EsAs)      m = u − √(u² − 1)\nREA = menor de EsAs/EmAm y EmAm/EsAs\nγ = 246·D^1,5 (laterales de madera) · 369·D^1,5 (laterales de acero)</div><p>n = fijaciones por fila. A<sub>s</sub> es la <b>suma</b> de las áreas de los miembros laterales. Para D &lt; 6,35 mm, C<sub>g</sub> = 1.</p>'+srcR(116)},
+ A824:{badge:'Art. 8.2.4',title:'Esfuerzos locales en la zona de la unión',body:'<div class="modal-form">Sección neta:          Z′NT = F′t · Anet                         (8.2.4-1)\nDesgarramiento de filas: Z′RTi = ni · F′v · t · scrit ;  Z′RT = Σ Z′RTi   (8.2.4-3/-4)\nArrancamiento del grupo: Z′GT = Z′RT1/2 + Z′RTn/2 + F′t · Agn          (8.2.4-5)</div><p>s<sub>crit</sub> es el menor valor entre la distancia al extremo y la separación en la fila. A<sub>gn</sub> es el área neta entre las filas externas. En Z′<sub>GT</sub> va la tensión de diseño F′<sub>t</sub>, no la actuante.</p>'+srcR(121)},
+ E8251:{badge:'Art. 8.2.5',title:'Deslizamiento de las uniones',body:'<div class="modal-form">ΔZi = ΔZP + RZ / γ       ΔZf = Kcr · ΔZi  (Kcr = 1,5 seco)</div><p>Δ<sub>ZP</sub> es la holgura del orificio (bulones); 0 para clavos sin pre-perforar. γ es <b>por sección de corte y por fijación</b>: 246·D<sup>1,5</sup> con laterales de madera, 369·D<sup>1,5</sup> con laterales de acero (N/mm). Si el deslizamiento es crítico, para clavos sin pre-perforar: γ = ρ<sub>0,05</sub><sup>1,5</sup>·D<sup>0,8</sup>/25.</p>'+srcR(124)},
+ S41:{badge:'Suplemento 4',title:'Fe, G y Fyb',body:'<div class="modal-form">Fe// = 77,2·G (D ≥ 6,35 mm)      Fe = 114,4·G^1,84 (D &lt; 6,35 mm)\nPlaca de acero F-24: Fe = 600 N/mm² · E = 200 000 N/mm²</div><p>G: pino taeda/elliotti clase 1 → 0,39 · pino paraná clase 1 → 0,41 · clases 2 y 3 → 0,36.</p><table class="modal-table"><tr><th>Fyb acero F-24</th><th>N/mm²</th></tr><tr><td>Bulones D ≥ 9,5 mm</td><td>310</td></tr><tr><td>6,9 &lt; D ≤ 8,7</td><td>410</td></tr><tr><td>6,0 &lt; D ≤ 6,9</td><td>480</td></tr><tr><td>Clavos 3,6 &lt; D ≤ 4,5</td><td>620</td></tr><tr><td>Clavos 2,5 ≤ D ≤ 3,6</td><td>690</td></tr></table>'+srcS(42)},
+ DIN:{badge:'Antecedente',title:'Clavos superpuestos desde ambas caras',body:'<p>El CIRSOC 601-2016 no regula la superposición de clavos hincados desde caras opuestas. Se adopta el criterio del reglamento anterior y de la DIN 1052: pueden coincidir en la misma posición si la punta de cada clavo queda a <b>≥ 8D</b> del plano de corte opuesto.</p>'},
+ C301:{badge:'CIRSOC 301',title:'Piezas de acero de la unión',body:'<p>El art. 8.1 exige diseñar las piezas de acero con el reglamento de acero vigente. Aquí se hace un control orientativo, con T<sub>u</sub> = 1,6·T como cota superior de 1,2D + 1,6L y acero F-24 (F<sub>y</sub> = 235, F<sub>u</sub> = 370 N/mm²).</p>'}
+};
+function openModal(k){var n=NORMAS[k];if(!n)return;document.getElementById('m-badge').textContent=n.badge;document.getElementById('m-title').textContent=n.title;document.getElementById('m-body').innerHTML=n.body;document.getElementById('modal-overlay').classList.add('show');}
+function closeModalDirect(){document.getElementById('modal-overlay').classList.remove('show');}
+function closeModal(e){if(e.target===document.getElementById('modal-overlay'))closeModalDirect();}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModalDirect();});
+
+// ================================================================
+// DATOS Y FORMATO
+// ================================================================
+var ESPECIES={
+ pt1:{Ft:3.7,Fv:0.7,E:7700,G:0.39,rho:420,n:'pino taeda / elliotti, clase de resistencia 1'},
+ pp1:{Ft:6.3,Fv:1.1,E:13300,G:0.41,rho:440,n:'pino paraná, clase de resistencia 1'},
+ pp2:{Ft:4.1,Fv:0.7,E:11400,G:0.36,rho:390,n:'pino paraná, clase de resistencia 2'},
+ pp3:{Ft:3.1,Fv:0.6,E:10000,G:0.36,rho:390,n:'pino paraná, clase de resistencia 3'}
+};
+var MAT=['Ft','Fv','E','G','rho'];
+var BOLTS=[[6.35,'1/4″'],[7.94,'5/16″'],[9.53,'3/8″'],[11.11,'7/16″'],[12.7,'1/2″'],[15.88,'5/8″'],[19.05,'3/4″']];
+var PLATES=[[3.175,'1/8″'],[4.76,'3/16″'],[6.35,'1/4″'],[7.94,'5/16″']];
+var ST={bIn:3,dIn:7,D:9.53,tA:3.175,tBIn:1.5};
+var DEF={T:32000,CD:'1',temp:'1',esp:'pt1',rows:3,hA:6,Dn:'3.76',Ln:76.2,rowsC:9,bIn:3,dIn:7,D:9.53,tA:3.175,tBIn:1.5};
+function fmt(v,nd){if(!isFinite(v))return '—';nd=(nd==null)?2:nd;return v.toLocaleString('es-AR',{minimumFractionDigits:nd,maximumFractionDigits:nd});}
+function f0(v){return fmt(v,0);}function f1(v){return fmt(v,1);}function f2(v){return fmt(v,2);}function f3(v){return fmt(v,3);}function f4(v){return fmt(v,4);}
+function nb(lbl,k,cx){return '<button class="nb'+(cx?' cx':'')+'" onclick="openModal(\''+k+'\')">'+lbl+'</button>';}
+function FM(lbl,eq,res){return '<div class="fm"><div class="fm-lbl">'+lbl+'</div><div>'+eq+'</div>'+(res!=null?'<div class="fm-res">'+res+'</div>':'')+'</div>';}
+function VR(ok,expr,val){var c=ok?'ok':'fail';return '<div class="vr '+c+'"><span class="vb '+c+'">'+(ok?'VERIFICA':'NO VERIFICA')+'</span><span class="vr-txt">'+expr+'</span><span class="vr-val">'+val+'</span></div>';}
+function NOTA(h,c){return '<div class="nota'+(c?' '+c:'')+'">'+h+'</div>';}
+function CARD(t,refs,body){return '<div class="card"><div class="card-head"><h3>'+t+'</h3><span class="refs">'+(refs||'')+'</span></div><div class="card-body">'+body+'</div></div>';}
+function $(id){return document.getElementById(id);}
+function num(id){return parseFloat($(id).value);}
+var MH={Im:'I<sub>m</sub>',Is:'I<sub>s</sub>',II:'II',IIIm:'III<sub>m</sub>',IIIs:'III<sub>s</sub>',IV:'IV'};
+function bars(title,m){var mx=0,g='',gv=Infinity;for(var k in m){mx=Math.max(mx,m[k]);if(m[k]<gv){gv=m[k];g=k;}}
+ var h='<div class="bars"><div class="fm-lbl" style="margin:8px 0 4px">'+title+'</div>';for(var k2 in m){h+='<div class="br'+(k2===g?' g':'')+'"><span>'+MH[k2]+'</span><span class="bt"><span class="bf" style="width:'+(m[k2]/mx*100).toFixed(1)+'%"></span></span><span class="bv">'+f0(m[k2])+' N'+(k2===g?' ← rige':'')+'</span></div>';}
+ return h+'</div>';}
+function chips(id,items,cur,cb){var h='';items.forEach(function(it){h+='<button class="pchip'+(Math.abs(it[0]-cur)<1e-6?' sel':'')+'" data-v="'+it[0]+'">'+it[1]+(it[2]?'<span class="pp">'+it[2]+'</span>':'')+'</button>';});
+ var el=$(id);el.innerHTML=h;el.querySelectorAll('.pchip').forEach(function(b){b.onclick=function(){cb(parseFloat(b.dataset.v));};});}
+function renderChips(){
+ chips('ch-b',[2,3,4,5,6].map(function(x){return [x,x+'″',f1(x*25.4)];}),ST.bIn,function(v){ST.bIn=v;renderChips();recalc();});
+ chips('ch-d',[4,5,6,7,8,9,10,12].map(function(x){return [x,x+'″',f1(x*25.4)];}),ST.dIn,function(v){ST.dIn=v;renderChips();recalc();});
+ chips('ch-D',BOLTS.map(function(x){return [x[0],x[1],f2(x[0])];}),ST.D,function(v){ST.D=v;renderChips();recalc();});
+ chips('ch-tA',PLATES.map(function(x){return [x[0],x[1],f2(x[0])];}),ST.tA,function(v){ST.tA=v;renderChips();recalc();});
+ chips('ch-tB',[[1,'1″'],[1.5,'1½″'],[2,'2″'],[3,'3″']].map(function(x){return [x[0],x[1],f1(x[0]*25.4)];}),ST.tBIn,function(v){ST.tBIn=v;renderChips();recalc();});
+}
+function setEspecie(k){var e=ESPECIES[k];if(!e)return;MAT.forEach(function(m){$(m).value=e[m];});}
+
+// ================================================================
+// CÁLCULO
+// ================================================================
+function fybFor(D){if(D>=8.7)return 310;if(D>6.9)return 410;if(D>6.0)return 480;if(D>4.5)return 550;if(D>3.6)return 620;return 690;}
+function rdFor(D){if(D<6.35){var KD=D<=4.3?2.2:0.38*D+0.56;return {I:KD,II:KD,III:KD,small:true,KD:KD};}return {I:4,II:3.6,III:3.2,small:false};}
+function modesDouble(Fem,Fes,lm,ls,D,Fyb){var Re=Fem/Fes,R=rdFor(D);
+ var k3=-1+Math.sqrt(2*(1+Re)/Re+2*Fyb*(2+Re)*D*D/(3*Fem*ls*ls));
+ return {Re:Re,k3:k3,R:R,m:{Im:D*lm*Fem/R.I,Is:2*D*ls*Fes/R.I,IIIs:2*k3*D*ls*Fem/((2+Re)*R.III),IV:2*D*D/R.III*Math.sqrt(2*Fem*Fyb/(3*(1+Re)))}};}
+function modesSingle(Fem,Fes,lm,ls,D,Fyb){var Re=Fem/Fes,Rt=lm/ls,R=rdFor(D);
+ var k1=(Math.sqrt(Re+2*Re*Re*(1+Rt+Rt*Rt)+Rt*Rt*Re*Re*Re)-Re*(1+Rt))/(1+Re);
+ var k2=-1+Math.sqrt(2*(1+Re)+2*Fyb*(1+2*Re)*D*D/(3*Fem*lm*lm));
+ var k3=-1+Math.sqrt(2*(1+Re)/Re+2*Fyb*(2+Re)*D*D/(3*Fem*ls*ls));
+ return {Re:Re,Rt:Rt,k1:k1,k2:k2,k3:k3,R:R,m:{Im:D*lm*Fem/R.I,Is:D*ls*Fes/R.I,II:k1*D*ls*Fes/R.II,IIIm:k2*D*lm*Fem/((1+2*Re)*R.III),IIIs:k3*D*ls*Fem/((2+Re)*R.III),IV:D*D/R.III*Math.sqrt(2*Fem*Fyb/(3*(1+Re)))}};}
+function minMode(m){var g='',z=Infinity;for(var k in m)if(m[k]<z){z=m[k];g=k;}return {Z:z,gov:g};}
+function cgCalc(n,Em,Am,Es,As,gamma,s){var REA=Math.min(Es*As/(Em*Am),Em*Am/(Es*As)),u=1+gamma*s/2*(1/(Em*Am)+1/(Es*As)),m=u-Math.sqrt(u*u-1);
+ var c=(m*(1-Math.pow(m,2*n))/(n*((1+REA*Math.pow(m,n))*(1+m)-1+Math.pow(m,2*n))))*((1+REA)/(1-m));return {REA:REA,u:u,m:m,Cg:c};}
+
+// unión con bulones (A: chapas de acero · B: cubrejuntas de madera)
+function boltJoint(kind,P){
+ var D=P.D,rows=P.rows,b=P.b,d=P.d,isA=kind==='A';
+ var t=isA?P.tA:P.tB, h=isA?P.hA:d, Fes=isA?600:P.Feb, Es=isA?200000:P.E, gamma=(isA?369:246)*Math.pow(D,1.5);
+ var Dmax=h/(6+4*(rows-1)), sep=h-6*D, edge=(d-h)/2+3*D;
+ var MO=modesDouble(P.Feb,Fes,b,t,D,P.Fyb_b), mm=minMode(MO.m), Zs=mm.Z*P.CD*P.ctU, nest=P.T/Zs;
+ var Am=b*d, As=2*t*h, s=7*D, nrow=1, cg=null;
+ for(nrow=1;nrow<200;nrow++){cg=cgCalc(nrow,P.E,Am,Es,As,gamma,s);if(rows*nrow*Zs*cg.Cg>=P.T)break;}
+ var n=rows*nrow, Zp=Zs*cg.Cg, Ztot=n*Zp, dh=1.08*D;
+ var AnetT=b*(d-rows*dh), ftT=P.T/AnetT, ZNT=P.Ftp*AnetT;
+ var AnetC=isA?null:t*(h-rows*dh), ftC=isA?null:(P.T/2)/AnetC;
+ var ZRTi=nrow*P.Fvp*b*s, ZRT=rows*ZRTi, Agn=(sep-(rows-1)*dh)*b, ZGT=ZRTi/2+ZRTi/2+P.Ftp*Agn;
+ var dZP=0.08*D, Rz=P.T/n/2, dZi=dZP+Rz/gamma, dZf=1.5*dZi, L=2*(nrow+1)*7*D;
+ var r={kind:kind,D:D,rows:rows,t:t,h:h,Fes:Fes,Es:Es,gamma:gamma,Dmax:Dmax,sep:sep,edge:edge,MO:MO,Z:mm.Z,gov:mm.gov,Zs:Zs,nest:nest,Am:Am,As:As,s:s,nrow:nrow,cg:cg,n:n,Zp:Zp,Ztot:Ztot,dh:dh,
+  AnetT:AnetT,ftT:ftT,ZNT:ZNT,AnetC:AnetC,ftC:ftC,ZRTi:ZRTi,ZRT:ZRT,Agn:Agn,ZGT:ZGT,dZP:dZP,Rz:Rz,dZi:dZi,dZf:dZf,L:L};
+ if(isA){var Tu=1.6*P.T,Ag=2*t*h,AnSt=2*t*(h-rows*(D+4));r.Tu=Tu;r.phiTy=0.9*235*Ag;r.AnSt=AnSt;r.phiTu=0.75*370*AnSt;r.phiRb=0.75*2.4*D*t*370;r.rbd=Tu/n/2;r.okSt=r.phiTy>=Tu&&r.phiTu>=Tu&&r.phiRb>=r.rbd;}
+ r.okD=D<=Dmax+1e-6; r.ok127=!isA||sep<=127; r.okEdge=edge>=3*D-1e-6;
+ r.okAll=r.okD&&r.ok127&&r.okEdge&&Ztot>=P.T&&ftT<=P.Ftp&&(isA||ftC<=P.Ftp)&&ZRT>=P.T&&ZGT>=P.T&&(!isA||r.okSt)&&(isA||(t>=25&&t*h>=1875));
+ return r;
+}
+
+var R=null;
+function recalc(){
+ var T=num('T'),CD=parseFloat($('CD').value),hot=$('temp').value==='1';
+ var Ft=num('Ft'),Fv=num('Fv'),E=num('E'),G=num('G'),rho=num('rho');
+ var ctT=hot?0.9:1,ctV=hot?0.8:1,ctU=hot?0.8:1,ctE=hot?0.9:1;
+ var b=ST.bIn*25.4,d=ST.dIn*25.4,D=ST.D,rows=Math.max(1,Math.round(num('rows'))),hA=num('hA')*25.4,tA=ST.tA,tB=ST.tBIn*25.4;
+ var Dlbl=(BOLTS.filter(function(x){return Math.abs(x[0]-D)<1e-6;})[0]||[0,''])[1], tAlbl=(PLATES.filter(function(x){return Math.abs(x[0]-tA)<1e-6;})[0]||[0,''])[1];
+ var tBl={1:'1″',1.5:'1½″',2:'2″',3:'3″'}[ST.tBIn]||(ST.tBIn+'″');
+ var espN=$('esp').value!=='cus'?ESPECIES[$('esp').value].n:'madera de valores personalizados';
+ // 1 · tirante
+ var Fts=Ft*CD*ctT, Areq=T/Fts, Areq2=1.1*Areq, b0=Math.sqrt(Areq2/2), d0=2*b0;
+ var CF=Math.min(Math.pow(150/d,0.2),1.3), Ftp=Fts*CF, Fvp=Fv*CD*ctV, Ag=b*d, Ep=E*ctE;
+ var Feb=77.2*G, Fen=114.4*Math.pow(G,1.84), Fyb_b=fybFor(D);
+ var P={T:T,CD:CD,ctU:ctU,b:b,d:d,D:D,rows:rows,tA:tA,hA:hA,tB:tB,Feb:Feb,Fyb_b:Fyb_b,E:E,Ftp:Ftp,Fvp:Fvp};
+ var A=boltJoint('A',P), B=boltJoint('B',P);
+ // tanteo de escuadrías
+ var dh=1.08*D, trial=[4,5,6,7,8,9,10,12].map(function(di){var dd=di*25.4,cf=Math.min(Math.pow(150/dd,0.2),1.3),an=b*(dd-rows*dh),ft=T/an;return {di:di,dd:dd,cf:cf,ftp:Fts*cf,an:an,ft:ft,ok:an>0&&ft<=Fts*cf};});
+ var okTir=T/(b*(d-rows*dh))<=Ftp;
+ // C · clavos
+ var Dn=parseFloat($('Dn').value),Ln=num('Ln'),rC=Math.max(2,Math.round(num('rowsC')));
+ var ls=tB, lm=Ln-tB, S1=(tB+b)-Ln, Fyb_n=fybFor(Dn);
+ var MC=modesSingle(Fen,Fen,lm,ls,Dn,Fyb_n), mC=minMode(MC.m), ZC=mC.Z, ZpC=ZC*CD*ctU, nestC=T/ZpC, nreq=Math.ceil(nestC-1e-9), perFace=Math.ceil(nreq/2);
+ var nmaxRows=Math.floor((d-10*Dn)/(2.5*Dn)+1e-9)+1, rowSp=(d-10*Dn)/(rC-1), rOdd=Math.ceil(rC/2), rEven=Math.floor(rC/2);
+ var cols=Math.max(1,Math.ceil((perFace+rEven)/rC)); while(rOdd*cols+rEven*(cols-1)<perFace)cols++;
+ var face=rOdd*cols+rEven*(cols-1), nC=2*face, ZtotC=nC*ZpC;
+ var AnetCt=b*(d-rOdd*Dn), ftCt=T/AnetCt, AnetCc=tB*(d-rOdd*Dn), ftCc=(T/2)/AnetCc;
+ var scrit=15*Dn, ZRTc=cols*Fvp*tB*scrit, ZRTc1=(cols-1)*Fvp*tB*scrit, ZRTC=rOdd*ZRTc+rEven*ZRTc1, AgnC=(d-10*Dn-(rOdd-1)*Dn)*tB, ZGTC=ZRTc/2+ZRTc/2+Ftp*AgnC;
+ var RzC=T/nC, gC=246*Math.pow(Dn,1.5), dZiC=RzC/gC, dZfC=1.5*dZiC, gC2=Math.pow(rho,1.5)*Math.pow(Dn,0.8)/25, dZiC2=RzC/gC2, LC=2*(cols+1)*15*Dn;
+ var okC=lm>=6*Dn&&S1>=8*Dn&&rC<=nmaxRows&&rowSp>=2.5*Dn&&ZtotC>=T&&ftCt<=Ftp&&ftCc<=Ftp&&ZRTC>=T/2&&ZGTC>=T/2&&tB>=25;
+ R={A:A,B:B};
+
+ // sidebar
+ $('tirInfo').innerHTML='Tirante '+ST.bIn+'″ × '+ST.dIn+'″ = <strong>'+f1(b)+' × '+f1(d)+' mm</strong><br>A<sub>g</sub> = '+f0(Ag)+' mm² · C<sub>F</sub> = '+f3(CF)+'<br>F′t = <strong>'+f3(Ftp)+' N/mm²</strong>';
+
+ // enunciado
+ $('c0').innerHTML='<p>Dimensionar un tirante de <b>'+espN+'</b>, construido en seco y colocado en clima interior, con temperaturas '+(hot?'entre <b>40 °C y 52 °C</b>':'<b>menores de 40 °C</b>')+', sometido a una tracción de <b>T = '+f0(T)+' N</b> debida a peso propio y sobrecarga de uso. Resolver el empalme con:</p>'+
+  '<p><b>A</b> — cubrejuntas metálicas y bulones de acero F-24; &nbsp;<b>B</b> — cubrejuntas de madera y bulones F-24; &nbsp;<b>C</b> — cubrejuntas de madera y clavos (Ej. 1 bis).</p>'+
+  '<ol class="flow">'+['Valores de referencia y F′t','Sección comercial y C<sub>F</sub>','Z por modos de falla','Z′ con C<sub>D</sub>, C<sub>M</sub>, C<sub>t</sub>, C<sub>g</sub>','N° de fijaciones y geometría','Sección neta, filas y grupo','Deslizamiento','Largo de cubrejuntas'].map(function(t,i){return '<li><b>'+(i+1)+'</b><span>'+t+'</span></li>';}).join('')+'</ol>'+
+  NOTA('Todos los datos de la barra lateral se pueden cambiar y la memoria se recalcula sola. «Volver a los datos del ejercicio» restituye el planteo original.','blue');
+
+ $('c00').innerHTML='<div class="grid2"><table><tr><th>Madera</th><th></th><th></th></tr>'+
+  '<tr><td>Tracción paralela F<sub>t</sub></td><td class="hi">'+f2(Ft)+' N/mm²</td><td>'+nb('Supl. 1','S113')+'</td></tr>'+
+  '<tr><td>Corte paralelo F<sub>v</sub></td><td class="hi">'+f2(Fv)+' N/mm²</td><td>'+nb('Supl. 1','S113')+'</td></tr>'+
+  '<tr><td>Módulo E</td><td class="hi">'+f0(E)+' N/mm²</td><td>'+nb('Supl. 1','S113')+'</td></tr>'+
+  '<tr><td>Densidad ρ<sub>0,05</sub> / G</td><td class="hi">'+f0(rho)+' kg/m³ / '+f2(G)+'</td><td>'+nb('Supl. 4','S41')+'</td></tr>'+
+  '<tr><td>F<sub>e//</sub> (D ≥ 6,35) = 77,2·G</td><td class="hi">'+f1(Feb)+' N/mm²</td><td>'+nb('Supl. 4','S41')+'</td></tr>'+
+  '<tr><td>F<sub>e</sub> (D &lt; 6,35) = 114,4·G<sup>1,84</sup></td><td class="hi">'+f1(Fen)+' N/mm²</td><td>'+nb('Supl. 4','S41')+'</td></tr></table>'+
+  '<table><tr><th>Acero F-24 y factores</th><th></th><th></th></tr>'+
+  '<tr><td>F<sub>yb</sub> bulón Ø '+Dlbl+' / clavo Ø '+f2(Dn)+'</td><td class="hi">'+Fyb_b+' / '+Fyb_n+' N/mm²</td><td>'+nb('Supl. 4','S41')+'</td></tr>'+
+  '<tr><td>F<sub>e</sub> / E chapa F-24</td><td class="hi">600 / 200.000</td><td>'+nb('Supl. 4','S41')+'</td></tr>'+
+  '<tr><td>C<sub>D</sub></td><td class="hi">'+f2(CD)+'</td><td>'+nb('Tabla 4.3-2','T431')+'</td></tr>'+
+  '<tr><td>C<sub>M</sub> (seco, interior)</td><td class="hi">1,00</td><td>'+nb('Tabla 4.3-3','T431')+'</td></tr>'+
+  '<tr><td>C<sub>t</sub> miembros: F<sub>t</sub>, E / F<sub>v</sub></td><td class="hi">'+f2(ctT)+' / '+f2(ctV)+'</td><td>'+nb('Tabla 4.3-4','T431')+'</td></tr>'+
+  '<tr><td>C<sub>t</sub> uniones</td><td class="hi">'+f2(ctU)+'</td><td>'+nb('Tabla 8.2.1.2-3','T8221')+'</td></tr></table></div>'+
+  (hot?NOTA('Con 40 °C &lt; T ≤ 52 °C, C<sub>t</sub> no es único: 0,9 para F<sub>t</sub> y E, 0,8 para F<sub>v</sub> y 0,8 para las uniones.','warn'):'');
+
+ var trows=trial.map(function(t){return '<tr'+(t.di===ST.dIn?' class="sel"':'')+'><td>'+ST.bIn+'″ × '+t.di+'″</td><td class="hi">'+f3(t.cf)+'</td><td class="hi">'+f2(t.ftp)+'</td><td class="hi">'+f0(t.an)+'</td><td class="hi">'+f2(t.ft)+'</td><td class="'+(t.ok?'okc':'noc')+'">'+(t.ok?'✔':'✘')+'</td></tr>';}).join('');
+ $('c1').innerHTML=
+  FM('1.1 · Tensión de tracción ajustada, sin C<sub>F</sub> '+nb('Tabla 4.3-1','T431'),'F*t = F<sub>t</sub> · C<sub>D</sub> · C<sub>M</sub> · C<sub>t</sub> = '+f2(Ft)+' × '+f2(CD)+' × 1 × '+f2(ctT),'F*t = '+f2(Fts)+' N/mm²')+
+  NOTA('C<sub>D</sub>: la combinación peso propio + sobrecarga de uso toma el de la carga de menor duración. Si el peso propio fuera casi toda la carga, habría que revisar también «sólo peso propio» con C<sub>D</sub> = 0,9.','blue')+
+  FM('1.2 · Área necesaria y predimensionado con d = 2b '+nb('Art. 3.4.1','A341'),'A<sub>nec</sub> = T / F*t = '+f0(T)+' / '+f2(Fts)+' = '+f0(Areq)+' mm² → +10 % por orificios: A′ = '+f0(Areq2)+' mm²<br>b = √(A′/2) = √('+f0(Areq2)+' / 2)','b ≥ '+f1(b0)+' mm · d ≥ '+f1(d0)+' mm')+
+  FM('1.3 · Tanteo de escuadrías con '+rows+' orificios de bulón Ø '+Dlbl+' (1,08D = '+f2(dh)+' mm) '+nb('Expr. 4.3-1','E431'),'C<sub>F</sub> = (150/d)<sup>0,2</sup> · F′t = F*t · C<sub>F</sub> · A<sub>net</sub> = b · (d − '+rows+' · 1,08D) · f<sub>t</sub> = T / A<sub>net</sub>',null)+
+  '<table><tr><th>Escuadría</th><th>C<sub>F</sub></th><th>F′t</th><th>A<sub>net</sub> (mm²)</th><th>f<sub>t</sub></th><th></th></tr>'+trows+'</table>'+
+  NOTA('El 10 % de mayoración es sólo una estimación: hay que controlar la sección neta con los orificios reales. La fila resaltada es la escuadría elegida en la barra lateral.','warn')+
+  FM('1.4 · Sección adoptada '+nb('Art. 3.1','A31'),'Tirante '+ST.bIn+'″ × '+ST.dIn+'″ = '+f1(b)+' × '+f1(d)+' mm · A<sub>g</sub> = '+f0(Ag)+' mm²<br>C<sub>F</sub> = (150 / '+f1(d)+')<sup>0,2</sup> = '+f4(CF)+' → F′t = '+f2(Fts)+' × '+f4(CF)+'<br>F′v = F<sub>v</sub> · C<sub>D</sub> · C<sub>M</sub> · C<sub>t</sub> = '+f2(Fv)+' × '+f2(CD)+' × 1 × '+f2(ctV)+' = '+f2(Fvp)+' N/mm²','F′t = '+f3(Ftp)+' N/mm² · F′v = '+f2(Fvp)+' N/mm²')+
+  VR(okTir&&b>=25&&Ag>=1875,'sección neta del tirante con '+rows+' orificios','f<sub>t</sub> = '+f2(T/(b*(d-rows*dh)))+' · F′t = '+f2(Ftp)+' N/mm²')+
+  NOTA('<b>Dimensiones reales.</b> El art. 3.1 pide calcular con las dimensiones reales, descontando el cepillado. El ejercicio usa las medidas nominales en pulgadas.','');
+
+ // A y B
+ $('tA').innerHTML=renderBolt(A,P,Dlbl,tAlbl);
+ $('tB').innerHTML=renderBolt(B,P,Dlbl,tBl);
+
+ // C
+ $('tC').innerHTML=
+  CARD('C. Empalme con cubrejuntas de madera y clavos',nb('Tabla 8.2-2','T822')+nb('Antecedente DIN','DIN',1),'<div class="drawing">'+svgNails(b,d,Dn,rC,cols,tB)+'</div><div class="nota">Elevación de una cubrejunta (escala aproximada): '+rC+' filas en tresbolillo, columnas a 15D y 15D a los extremos. Los clavos de la cara opuesta van en las mismas posiciones.</div>')+
+  CARD('C.1 · Clavo, penetración y superposición',nb('Art. 8.2','A82')+nb('DIN','DIN',1),
+   FM('Datos','Clavo Ø '+f2(Dn)+' × '+f1(Ln)+' mm · F<sub>e</sub> (D &lt; 6,35, G = '+f2(G)+') = '+f1(Fen)+' N/mm² · F<sub>yb</sub> = '+Fyb_n+' N/mm²<br>l<sub>s</sub> = espesor de la cubrejunta = '+f1(ls)+' mm · l<sub>m</sub> = '+f1(Ln)+' − '+f1(tB)+' = '+f1(lm)+' mm',null)+
+   VR(lm>=6*Dn,'penetración l<sub>m</sub> ≥ 6D','l<sub>m</sub> = '+f1(lm)+' · 6D = '+f1(6*Dn)+' mm')+
+   VR(S1>=8*Dn,'superposición: S₁ = (t<sub>s</sub> + b) − L ≥ 8D','S₁ = '+f1(S1)+' · 8D = '+f1(8*Dn)+' mm')+
+   VR(tB>=25,'espesor de la cubrejunta ≥ 25 mm','t = '+f1(tB)+' mm'))+
+  CARD('C.2 · Resistencia lateral Z del clavo (una sección de corte)',nb('Tabla 8.2.1.1-1','T8211')+nb('Tabla 8.2.1.1-2','T8212'),
+   FM('Coeficientes','R<sub>d</sub> = K<sub>D</sub> = '+f2(MC.R.I)+' (D &lt; 6,35 mm) · R<sub>e</sub> = '+f2(MC.Re)+' · R<sub>t</sub> = l<sub>m</sub>/l<sub>s</sub> = '+f3(MC.Rt)+'<br>k₁ = '+f3(MC.k1)+' · k₂ = '+f3(MC.k2)+' · k₃ = '+f3(MC.k3),null)+
+   FM('Modos','I<sub>m</sub> = D·l<sub>m</sub>·F<sub>em</sub>/R<sub>d</sub> = '+f0(MC.m.Im)+' N · I<sub>s</sub> = '+f0(MC.m.Is)+' N · II = '+f0(MC.m.II)+' N<br>III<sub>m</sub> = '+f0(MC.m.IIIm)+' N · III<sub>s</sub> = '+f0(MC.m.IIIs)+' N · IV = D²/R<sub>d</sub>·√[2F<sub>em</sub>F<sub>yb</sub>/(3(1+R<sub>e</sub>))] = '+f1(MC.m.IV)+' N','Z = '+f1(ZC)+' N (modo '+mC.gov+')')+
+   bars('Resistencia por modo — clavo Ø '+f2(Dn)+' mm',MC.m))+
+  CARD('C.3 · Resistencia ajustada y número de clavos',nb('Tabla 8.2.1.2-1','T8221')+nb('Tabla 8.2-2','T822'),
+   FM('Z′ y cantidad por lado del empalme','Z′ = Z · C<sub>D</sub> · C<sub>M</sub> · C<sub>t</sub> · C<sub>g</sub> · C<sub>tn</sub> = '+f1(ZC)+' × '+f2(CD)+' × 1 × '+f2(ctU)+' × 1 × 1 = '+f1(ZpC)+' N (C<sub>g</sub> = 1 para D &lt; 6,35 mm)<br>n = T / Z′ = '+f0(T)+' / '+f1(ZpC)+' = '+f1(nestC)+' → '+nreq+' clavos (≥ '+perFace+' por cubrejunta)',null)+
+   FM('Disposición en tresbolillo','Filas posibles: (d − 2·5D)/(2,5D) + 1 = ('+f1(d)+' − '+f1(10*Dn)+')/'+f2(2.5*Dn)+' + 1 = '+f1((d-10*Dn)/(2.5*Dn)+1)+' → máximo '+nmaxRows+' filas<br>Adoptadas '+rC+' filas, separación '+f1(rowSp)+' mm = '+f2(rowSp/Dn)+'D (≥ 2,5D) · '+rOdd+' filas de '+cols+' + '+rEven+' filas de '+(cols-1)+' = <b>'+face+' clavos por cara</b>','2 × '+face+' = '+nC+' clavos por lado → Z′<sub>unión</sub> = '+f0(ZtotC)+' N')+
+   VR(rC<=nmaxRows&&rowSp>=2.5*Dn,'filas que entran en la altura','filas = '+rC+' · máx = '+nmaxRows)+
+   VR(ZtotC>=T,'Z′<sub>unión</sub> ≥ T',f0(ZtotC)+' ≥ '+f0(T)+' N'))+
+  CARD('C.4 · Sección neta',nb('Art. 3.1','A31')+nb('Art. 3.4.1','A341'),
+   NOTA('Las columnas en tresbolillo están a 7,5D ≥ 4D: cada columna descuenta sólo en su propia sección. La peor es una columna «impar», con '+rOdd+' clavos desde cada cara (cada uno ocupa media madera).','blue')+
+   FM('Tirante','A<sub>net</sub> = b · (d − '+rOdd+'·D) = '+f1(b)+' × ('+f1(d)+' − '+rOdd+' × '+f2(Dn)+') = '+f0(AnetCt)+' mm² → f<sub>t</sub> = '+f0(T)+' / '+f0(AnetCt),'f<sub>t</sub> = '+f3(ftCt)+' N/mm²')+
+   FM('Cubrejunta (lleva T/2)','A<sub>net</sub> = '+f1(tB)+' × ('+f1(d)+' − '+rOdd+' × '+f2(Dn)+') = '+f0(AnetCc)+' mm² → f<sub>t</sub> = '+f0(T/2)+' / '+f0(AnetCc),'f<sub>t</sub> = '+f3(ftCc)+' N/mm²')+
+   VR(ftCt<=Ftp&&ftCc<=Ftp,'f<sub>t</sub> ≤ F′t','máx = '+f2(Math.max(ftCt,ftCc))+' · F′t = '+f2(Ftp)+' N/mm²'))+
+  CARD('C.5 · Desgarramiento de filas y arrancamiento del grupo (una cubrejunta, T/2)',nb('Art. 8.2.4','A824'),
+   FM('Desgarramiento','s<sub>crit</sub> = 15D = '+f1(scrit)+' mm · Z′<sub>RT,'+cols+'</sub> = '+cols+' × '+f2(Fvp)+' × '+f1(tB)+' × '+f1(scrit)+' = '+f0(ZRTc)+' N · Z′<sub>RT,'+(cols-1)+'</sub> = '+f0(ZRTc1)+' N<br>Z′<sub>RT</sub> = '+rOdd+' × '+f0(ZRTc)+' + '+rEven+' × '+f0(ZRTc1),'Z′<sub>RT</sub> = '+f0(ZRTC)+' N')+
+   FM('Arrancamiento','A<sub>gn</sub> = (d − 2·5D − '+(rOdd-1)+'D) · t = ('+f1(d)+' − '+f2((10+rOdd-1)*Dn)+') × '+f1(tB)+' = '+f0(AgnC)+' mm²<br>Z′<sub>GT</sub> = '+f0(ZRTc)+'/2 + '+f0(ZRTc)+'/2 + '+f3(Ftp)+' × '+f0(AgnC),'Z′<sub>GT</sub> = '+f0(ZGTC)+' N')+
+   VR(ZRTC>=T/2&&ZGTC>=T/2,'Z′<sub>RT</sub> y Z′<sub>GT</sub> ≥ T/2','mín = '+f0(Math.min(ZRTC,ZGTC))+' · T/2 = '+f0(T/2)+' N')+
+   NOTA('El art. 8.2.4 apunta a fijaciones de diámetro grande, pero el control es simple y didáctico.',''))+
+  CARD('C.6 · Deslizamiento y largo de las cubrejuntas',nb('Art. 8.2.5','E8251')+nb('Tabla 8.2-2','T822'),
+   FM('Deslizamiento (sin pre-perforación, Δ<sub>ZP</sub> = 0)','R<sub>Z</sub> = '+f0(T)+' / '+nC+' = '+f0(RzC)+' N · γ = 246 × '+f2(Dn)+'<sup>1,5</sup> = '+f0(gC)+' N/mm → Δ<sub>Zi</sub> = '+f3(dZiC)+' mm · Δ<sub>Zf</sub> = 1,5 × '+f3(dZiC),'Δ<sub>Zf</sub> ≈ '+f2(dZfC)+' mm por lado')+
+   NOTA('Si el deslizamiento fuera crítico: γ = ρ<sub>0,05</sub><sup>1,5</sup>·D<sup>0,8</sup>/25 = '+f0(rho)+'<sup>1,5</sup> × '+f2(Dn)+'<sup>0,8</sup> / 25 = '+f0(gC2)+' N/mm → Δ<sub>Zi</sub> = '+f2(dZiC2)+' mm.','')+
+   FM('Largo','L = 2 · (15D + '+(cols-1)+' · 15D + 15D) = '+(2*(cols+1)*15)+'D = '+(2*(cols+1)*15)+' × '+f2(Dn),'L = '+f0(LC)+' mm → cubrejuntas '+tBl+' × '+ST.dIn+'″ × '+f0(Math.ceil(LC/10)*10)+' mm'));
+
+ // Resumen
+ function ok(x){return x?'<td class="okc">✔</td>':'<td class="noc">✘</td>';}
+ $('tR').innerHTML='<div class="summ"><h3>RESUMEN COMPARATIVO</h3><div style="overflow-x:auto"><table>'+
+  '<tr><th></th><th>A · chapas + bulones</th><th>B · madera + bulones</th><th>C · madera + clavos</th></tr>'+
+  '<tr><td>Cubrejuntas</td><td>2 × '+tAlbl+' × '+num('hA')+'″ × '+f0(Math.ceil(A.L/10)*10)+'</td><td>2 × '+tBl+' × '+ST.dIn+'″ × '+f0(Math.ceil(B.L/10)*10)+'</td><td>2 × '+tBl+' × '+ST.dIn+'″ × '+f0(Math.ceil(LC/10)*10)+'</td></tr>'+
+  '<tr><td>Fijación</td><td>bulón Ø '+Dlbl+' F-24</td><td>bulón Ø '+Dlbl+' F-24</td><td>clavo Ø '+f2(Dn)+' × '+f1(Ln)+'</td></tr>'+
+  '<tr><td>Modo que rige</td><td>'+MH[A.gov]+'</td><td>'+MH[B.gov]+'</td><td>'+MH[mC.gov]+'</td></tr>'+
+  '<tr><td>Z / Z′ por fijación</td><td class="hi">'+f0(A.Z)+' / '+f0(A.Zp)+' N</td><td class="hi">'+f0(B.Z)+' / '+f0(B.Zp)+' N</td><td class="hi">'+f0(ZC)+' / '+f0(ZpC)+' N</td></tr>'+
+  '<tr><td>Cantidad por lado</td><td class="hi">'+A.n+' ('+A.rows+' × '+A.nrow+')</td><td class="hi">'+B.n+' ('+B.rows+' × '+B.nrow+')</td><td class="hi">'+nC+' (2 caras × '+face+')</td></tr>'+
+  '<tr><td>Cantidad total</td><td class="hi">'+2*A.n+'</td><td class="hi">'+2*B.n+'</td><td class="hi">'+2*nC+'</td></tr>'+
+  '<tr><td>f<sub>t</sub> neta / F′t</td><td class="hi">'+f0(A.ftT/Ftp*100)+' %</td><td class="hi">'+f0(B.ftT/Ftp*100)+' %</td><td class="hi">'+f0(ftCt/Ftp*100)+' %</td></tr>'+
+  '<tr><td>Arrancamiento del grupo</td><td class="hi">'+f0(T/A.ZGT*100)+' %</td><td class="hi">'+f0(T/B.ZGT*100)+' %</td><td class="hi">'+f0(T/2/ZGTC*100)+' %</td></tr>'+
+  '<tr><td>Δ<sub>Zf</sub> por lado</td><td class="hi">'+f2(A.dZf)+' mm</td><td class="hi">'+f2(B.dZf)+' mm</td><td class="hi">'+f2(dZfC)+' mm</td></tr>'+
+  '<tr><td>¿Verifica todo?</td>'+ok(A.okAll&&okTir)+ok(B.okAll&&okTir)+ok(okC)+'</tr></table></div></div>'+
+  NOTA('Lectura: con bulones, la holgura del orificio (Δ<sub>ZP</sub> = 0,08D) es casi todo el deslizamiento. Los clavos sin pre-perforar dan una unión mucho más rígida, a cambio de muchas más fijaciones.','blue');
+
+ // KPI
+ var K=[{v:ST.bIn+'″ × '+ST.dIn+'″',l:'Tirante · f_t neta '+f0(T/(b*(d-rows*dh))/Ftp*100)+' % de F′t',ok:okTir,t:'t0'},{v:2*A.n+' bulones',l:'A · chapas · Z′ '+f0(A.Zp)+' N',ok:A.okAll,t:'tA'},{v:2*B.n+' bulones',l:'B · madera · Z′ '+f0(B.Zp)+' N',ok:B.okAll,t:'tB'},{v:2*nC+' clavos',l:'C · clavos · Z′ '+f0(ZpC)+' N',ok:okC,t:'tC'}];
+ $('kpi').innerHTML=K.map(function(k){return '<div class="kpi '+(k.ok?'ok':'no')+'" onclick="showTab(\''+k.t+'\')"><div class="kpi-val">'+k.v+'</div><div class="kpi-lbl">'+k.l+'</div></div>';}).join('');
+}
+
+function renderBolt(J,P,Dlbl,tlbl){
+ var isA=J.kind==='A', L=isA?'A':'B', T=P.T;
+ var h='';
+ h+=CARD(L+'. Empalme con '+(isA?'cubrejuntas metálicas':'cubrejuntas de madera')+' y bulones F-24',nb('Tabla 8.2-1','T821'),'<div class="drawing">'+svgSplice(J,P)+'</div><div class="nota">Elevación del empalme resuelto (escala aproximada). '+J.rows+' filas × '+J.nrow+' bulones a cada lado de la junta; distancias según la Tabla 8.2-1.</div>');
+ // 1 geometría
+ h+=CARD(L+'.1 · Geometría y diámetro máximo',nb('Tabla 8.2-1','T821')+(isA?'':nb('Art. 3.1','A31')),
+  (isA?'':FM('Cubrejuntas: misma madera, la mitad de la sección cada una','2 cubrejuntas '+tlbl+' × '+(P.d/25.4)+'″ = '+f1(J.t)+' × '+f1(J.h)+' mm · espesor ≥ 25 mm · A = '+f0(J.t*J.h)+' ≥ 1875 mm²',null)+VR(J.t>=25&&J.t*J.h>=1875,'mínimos del art. 3.1','t = '+f1(J.t)+' mm · A = '+f0(J.t*J.h)+' mm²'))+
+  FM(J.rows+' filas en '+(isA?'una chapa':'una cubrejunta')+' de '+f1(J.h)+' mm','2 distancias al borde (3D) + '+(J.rows-1)+' separaciones entre filas (4D) = '+(6+4*(J.rows-1))+'D ≤ h → D ≤ '+f1(J.h)+' / '+(6+4*(J.rows-1)),'D<sub>máx</sub> = '+f2(J.Dmax)+' mm · adoptado Ø '+Dlbl+' = '+f2(J.D)+' mm')+
+  VR(J.okD,'D ≤ D<sub>máx</sub>',f2(J.D)+' ≤ '+f2(J.Dmax)+' mm')+
+  (isA?VR(J.ok127,'separación entre filas externas ≤ 127 mm (nota 2, placas de acero)','h − 6D = '+f1(J.sep)+' mm'):'')+
+  VR(J.okEdge,'distancia al borde del tirante ≥ 3D','(d − h)/2 + 3D = '+f1(J.edge)+' · 3D = '+f1(3*J.D)+' mm'));
+ // 2 Z
+ var M=J.MO.m;
+ h+=CARD(L+'.2 · Resistencia lateral Z de un bulón (dos secciones de corte)',nb('Tabla 8.2.1.1-1','T8211')+nb('Tabla 8.2.1.1-2','T8212')+nb('Supl. 4','S41'),
+  FM('Datos','D = '+f2(J.D)+' mm · l<sub>m</sub> = b = '+f1(P.b)+' mm · l<sub>s</sub> = '+f2(J.t)+' mm · F<sub>em</sub> = '+f1(P.Feb)+' · F<sub>es</sub> = '+f1(J.Fes)+' N/mm²'+(isA?' (chapa F-24)':' (misma madera)')+' · F<sub>yb</sub> = '+P.Fyb_b+' N/mm²<br>R<sub>e</sub> = F<sub>em</sub>/F<sub>es</sub> = '+f4(J.MO.Re)+' · '+(J.MO.R.small?'R<sub>d</sub> = K<sub>D</sub> = '+f2(J.MO.R.I):'R<sub>d</sub> = 4 (I) y 3,2 (III, IV)')+'<br>k₃ = −1 + √[2(1+R<sub>e</sub>)/R<sub>e</sub> + 2F<sub>yb</sub>(2+R<sub>e</sub>)D² / (3F<sub>em</sub>l<sub>s</sub>²)] = '+f3(J.MO.k3),null)+
+  FM('Modos posibles con dos secciones de corte','I<sub>m</sub> = D·l<sub>m</sub>·F<sub>em</sub>/R<sub>d</sub> = '+f0(M.Im)+' N · I<sub>s</sub> = 2D·l<sub>s</sub>·F<sub>es</sub>/R<sub>d</sub> = '+f0(M.Is)+' N<br>III<sub>s</sub> = 2k₃·D·l<sub>s</sub>·F<sub>em</sub>/[(2+R<sub>e</sub>)R<sub>d</sub>] = '+f0(M.IIIs)+' N · IV = 2D²/R<sub>d</sub>·√[2F<sub>em</sub>F<sub>yb</sub>/(3(1+R<sub>e</sub>))] = '+f0(M.IV)+' N','Z = '+f0(J.Z)+' N (modo '+J.gov+')')+
+  bars('Resistencia por modo — bulón Ø '+Dlbl,M));
+ // 3 Z' y cantidad
+ var cg=J.cg;
+ h+=CARD(L+'.3 · Resistencia ajustada, acción de grupo y número de bulones',nb('Tabla 8.2.1.2-1','T8221')+nb('Expr. 8.2.1.2-1','E8221'),
+  FM('Sin C<sub>g</sub>','Z* = Z · C<sub>D</sub> · C<sub>M</sub> · C<sub>t</sub> · C<sub>tn</sub> = '+f0(J.Z)+' × '+f2(P.CD)+' × 1 × '+f2(P.ctU)+' × 1 = '+f0(J.Zs)+' N → n<sub>est</sub> = T / Z* = '+f0(T)+' / '+f0(J.Zs)+' = '+f2(J.nest),'se adoptan '+J.rows+' filas × '+J.nrow+' = '+J.n+' bulones por lado')+
+  FM('Acción de grupo con n = '+J.nrow+' por fila','E<sub>m</sub>A<sub>m</sub> = '+f0(P.E)+' × '+f0(J.Am)+' · E<sub>s</sub>A<sub>s</sub> = '+f0(J.Es)+' × (2 × '+f2(J.t)+' × '+f1(J.h)+' = '+f1(J.As)+') · γ = '+(isA?'369':'246')+'·D<sup>1,5</sup> = '+f0(J.gamma)+' N/mm · s = 7D = '+f2(J.s)+' mm<br>R<sub>EA</sub> = '+f4(cg.REA)+' · u = '+fmt(cg.u,5)+' · m = '+fmt(cg.m,5),'C<sub>g</sub> = '+f4(cg.Cg)+' → Z′ = '+f0(J.Zs)+' × '+f4(cg.Cg)+' = '+f0(J.Zp)+' N')+
+  NOTA('<b>A<sub>s</sub> es la suma de las dos '+(isA?'chapas':'cubrejuntas')+'.</b> Cada una recibe T/2, así que frente al tirante trabajan con la rigidez axial conjunta E<sub>s</sub>ΣA<sub>s</sub>. La cantidad de bulones por fila se elige como la menor que cumple n · Z* · C<sub>g</sub>(n) ≥ T.','blue')+
+  VR(J.Ztot>=T,'Z′<sub>unión</sub> = n · Z′ ≥ T',J.n+' × '+f0(J.Zp)+' = '+f0(J.Ztot)+' ≥ '+f0(T)+' N'));
+ // 4 neta
+ h+=CARD(L+'.4 · Tracción en la sección neta',nb('Art. 3.4.1','A341')+nb('Art. 8.2','A82')+nb('Expr. 8.2.4-1','A824'),
+  FM('Tirante: sección por una columna de '+J.rows+' bulones (orificio 1,08D)','A<sub>net</sub> = b · (d − '+J.rows+' · 1,08D) = '+f1(P.b)+' × ('+f1(P.d)+' − '+J.rows+' × '+f2(J.dh)+') = '+f0(J.AnetT)+' mm² → f<sub>t</sub> = '+f0(T)+' / '+f0(J.AnetT),'f<sub>t</sub> = '+f3(J.ftT)+' N/mm² · Z′<sub>NT</sub> = F′t · A<sub>net</sub> = '+f0(J.ZNT)+' N')+
+  (isA?'':FM('Cubrejunta (lleva T/2)','A<sub>net</sub> = '+f1(J.t)+' × ('+f1(J.h)+' − '+J.rows+' × '+f2(J.dh)+') = '+f0(J.AnetC)+' mm² → f<sub>t</sub> = '+f0(T/2)+' / '+f0(J.AnetC),'f<sub>t</sub> = '+f3(J.ftC)+' N/mm²'))+
+  VR(J.ftT<=P.Ftp&&(isA||J.ftC<=P.Ftp),'f<sub>t</sub> ≤ F′t','f<sub>t</sub> = '+f2(isA?J.ftT:Math.max(J.ftT,J.ftC))+' · F′t = '+f2(P.Ftp)+' N/mm² ('+f0((isA?J.ftT:Math.max(J.ftT,J.ftC))/P.Ftp*100)+' %)'));
+ // 5 desgarramiento y grupo
+ h+=CARD(L+'.5 · Desgarramiento de filas y arrancamiento del grupo',nb('Art. 8.2.4','A824'),
+  FM('Desgarramiento de filas (s<sub>crit</sub> = 7D: extremo y separación iguales)','Z′<sub>RTi</sub> = n<sub>i</sub> · F′v · t · s<sub>crit</sub> = '+J.nrow+' × '+f2(P.Fvp)+' × '+f1(P.b)+' × '+f2(J.s)+' = '+f0(J.ZRTi)+' N → Z′<sub>RT</sub> = '+J.rows+' × '+f0(J.ZRTi),'Z′<sub>RT</sub> = '+f0(J.ZRT)+' N')+
+  VR(J.ZRT>=T,'Z′<sub>RT</sub> ≥ T',f0(J.ZRT)+' ≥ '+f0(T)+' N')+
+  FM('Arrancamiento del grupo','s<sub>ext</sub> = h − 6D = '+f1(J.sep)+' mm (se descuentan '+(J.rows-1)+' orificios: medio de cada fila externa más los de las filas internas)<br>A<sub>gn</sub> = ('+f1(J.sep)+' − '+(J.rows-1)+' × '+f2(J.dh)+') × '+f1(P.b)+' = '+f0(J.Agn)+' mm²<br>Z′<sub>GT</sub> = Z′<sub>RT1</sub>/2 + Z′<sub>RTn</sub>/2 + F′t · A<sub>gn</sub> = '+f0(J.ZRTi/2)+' + '+f0(J.ZRTi/2)+' + '+f3(P.Ftp)+' × '+f0(J.Agn),'Z′<sub>GT</sub> = '+f0(J.ZGT)+' N')+
+  VR(J.ZGT>=T,'Z′<sub>GT</sub> ≥ T',f0(J.ZGT)+' ≥ '+f0(T)+' N (margen '+f1((J.ZGT/T-1)*100)+' %)')+
+  NOTA('En Z′<sub>GT</sub> va la tensión de diseño F′t, no la tensión actuante f<sub>t</sub>.'+(isA&&J.ZGT<T*1.05?' Verifica con poco margen: si no alcanzara, una chapa más alta separa más las filas externas (máx. 127 mm con chapas de acero).':''),''));
+ // 6 deslizamiento
+ h+=CARD(L+'.6 · Deslizamiento instantáneo y final',nb('Art. 8.2.5','E8251'),
+  FM('Holgura y rigidez por sección de corte','Δ<sub>ZP</sub> = 0,08 · D = '+f3(J.dZP)+' mm · R<sub>Z</sub> = T / (n · 2) = '+f0(T)+' / ('+J.n+' × 2) = '+f0(J.Rz)+' N · γ = '+(isA?'369':'246')+' × '+f2(J.D)+'<sup>1,5</sup> = '+f0(J.gamma)+' N/mm<br>Δ<sub>Zi</sub> = Δ<sub>ZP</sub> + R<sub>Z</sub>/γ = '+f3(J.dZP)+' + '+f0(J.Rz)+'/'+f0(J.gamma)+' = '+f3(J.dZi)+' mm · Δ<sub>Zf</sub> = 1,5 × '+f3(J.dZi),'Δ<sub>Zf</sub> ≈ '+f2(J.dZf)+' mm por lado → apertura del empalme ≈ '+f1(2*J.dZf)+' mm')+
+  NOTA('K<sub>cr</sub> = 1,5: madera cargada seca y en servicio seco. Como peso propio y sobrecarga de uso son de larga duración, todo Δ<sub>Zi</sub> se amplifica (también la holgura, del lado seguro).',''));
+ // 7 acero (A)
+ if(isA) h+=CARD('A.7 · Control de las chapas de acero (orientativo)',nb('CIRSOC 301','C301',1),
+  FM('Estados límites con T<sub>u</sub> = 1,6·T = '+f1(J.Tu/1000)+' kN','Fluencia en área bruta: φT<sub>n</sub> = 0,9 × 235 × (2 × '+f2(J.t)+' × '+f1(J.h)+') = '+f1(J.phiTy/1000)+' kN<br>Rotura en área neta (orificio D + 4 mm): φT<sub>n</sub> = 0,75 × 370 × '+f0(J.AnSt)+' = '+f1(J.phiTu/1000)+' kN<br>Aplastamiento por bulón y chapa: φR<sub>n</sub> = 0,75 × 2,4 × '+f2(J.D)+' × '+f2(J.t)+' × 370 = '+f2(J.phiRb/1000)+' kN frente a '+f2(J.rbd/1000)+' kN',null)+
+  VR(J.okSt,'chapas F-24','T<sub>u</sub> = '+f1(J.Tu/1000)+' kN')+NOTA('Control de orden de magnitud. La verificación formal corresponde al CIRSOC 301 vigente.',''));
+ // 8 largo
+ h+=CARD(L+'.'+(isA?8:7)+' · Largo de '+(isA?'las chapas':'las cubrejuntas'),nb('Tabla 8.2-1','T821'),
+  FM('Por lado: extremo de la '+(isA?'chapa':'cubrejunta')+' + (n − 1) separaciones + extremo cargado del tirante, todas 7D','L = 2 · (n + 1) · 7D = 2 × ('+J.nrow+' + 1) × 7 × '+f2(J.D),'L = '+f1(J.L)+' mm → '+(isA?'chapas '+tlbl+' × '+(P.hA/25.4)+'″':'cubrejuntas '+tlbl+' × '+(P.d/25.4)+'″')+' × '+f0(Math.ceil(J.L/10)*10)+' mm (2 unidades)'));
+ return h;
+}
+
+// ================================================================
+// DIBUJOS
+// ================================================================
+function svgSplice(J,P){
+ var D=J.D,n=J.nrow,rows=J.rows,isA=J.kind==='A',Lp=J.L,ext=Math.max(120,Lp*0.18),W=1000,sc=Math.min((W-80)/(Lp+2*ext),300/P.d),ox=(W-(Lp+2*ext)*sc)/2,top=40,H=top+P.d*sc+70;
+ var mid=ox+(ext+Lp/2)*sc, yT=top, hT=P.d*sc, yP=top+(P.d-J.h)/2*sc, hP=J.h*sc;
+ var s='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">';
+ s+='<rect x="'+ox+'" y="'+yT+'" width="'+((ext+Lp/2)*sc-2)+'" height="'+hT+'" fill="var(--wood)" stroke="var(--woodl)"/>';
+ s+='<rect x="'+(mid+2)+'" y="'+yT+'" width="'+((ext+Lp/2)*sc-2)+'" height="'+hT+'" fill="var(--wood)" stroke="var(--woodl)"/>';
+ s+='<rect x="'+(mid-Lp/2*sc)+'" y="'+yP+'" width="'+(Lp*sc)+'" height="'+hP+'" fill="'+(isA?'var(--steel)':'var(--wood2)')+'" fill-opacity=".85" stroke="#555"/>';
+ var rowY=[];for(var r=0;r<rows;r++){rowY.push(yP+(3*D+(rows>1?r*(J.h-6*D)/(rows-1):(J.h/2-3*D)))*sc);}
+ [-1,1].forEach(function(sd){for(var i=0;i<n;i++){var x=mid+sd*(7*D+i*7*D)*sc;rowY.forEach(function(y){s+='<circle cx="'+x+'" cy="'+y+'" r="'+Math.max(2.5,D/2*sc)+'" fill="#fff" stroke="var(--bolt)" stroke-width="1.6"/>';});}});
+ // fuerzas y cotas
+ var yA=top+hT/2;
+ s+='<line x1="'+(ox+4)+'" y1="'+yA+'" x2="'+(ox+60)+'" y2="'+yA+'" stroke="var(--red)" stroke-width="3"/><polygon points="'+(ox)+','+yA+' '+(ox+12)+','+(yA-6)+' '+(ox+12)+','+(yA+6)+'" fill="var(--red)"/><text x="'+(ox+16)+'" y="'+(yA-8)+'" font-size="12" fill="var(--red)" font-weight="700">T</text>';
+ var xr=ox+(Lp+2*ext)*sc;s+='<line x1="'+(xr-60)+'" y1="'+yA+'" x2="'+(xr-4)+'" y2="'+yA+'" stroke="var(--red)" stroke-width="3"/><polygon points="'+xr+','+yA+' '+(xr-12)+','+(yA-6)+' '+(xr-12)+','+(yA+6)+'" fill="var(--red)"/><text x="'+(xr-24)+'" y="'+(yA-8)+'" font-size="12" fill="var(--red)" font-weight="700">T</text>';
+ var yc=top+hT+22, xs=[mid-Lp/2*sc];for(var k=0;k<=n;k++)xs.push(mid+(-Lp/2+7*D*(k+1))*sc);
+ s+='<line x1="'+(mid-Lp/2*sc)+'" y1="'+yc+'" x2="'+(mid+Lp/2*sc)+'" y2="'+yc+'" stroke="#888"/>';
+ s+='<text x="'+mid+'" y="'+(yc+30)+'" text-anchor="middle" font-size="11" fill="#333">L = 2·(n+1)·7D = '+f0(Lp)+' mm · '+(isA?'chapas':'cubrejuntas')+' '+f1(J.h)+' mm de alto</text>';
+ s+='<text x="'+(mid-Lp/4*sc)+'" y="'+(yc+14)+'" text-anchor="middle" font-size="10" fill="#555">7D = '+f1(7*D)+' mm entre bulones y a los extremos</text>';
+ s+='<line x1="'+mid+'" y1="'+(top-10)+'" x2="'+mid+'" y2="'+(top+hT+10)+'" stroke="var(--red)" stroke-dasharray="4 3"/><text x="'+mid+'" y="'+(top-14)+'" text-anchor="middle" font-size="10" fill="var(--red)">junta</text>';
+ return s+'</svg>';
+}
+function svgNails(b,d,Dn,rC,cols,tB){
+ var W=1000,Lh=(cols+1)*15*Dn,Lp=2*Lh,sc=Math.min((W-80)/Lp,300/d),ox=(W-Lp*sc)/2,top=26,H=top+d*sc+44,mid=ox+Lh*sc;
+ var s='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">';
+ s+='<rect x="'+ox+'" y="'+top+'" width="'+(Lp*sc)+'" height="'+(d*sc)+'" fill="var(--wood2)" stroke="var(--woodl)"/>';
+ s+='<line x1="'+mid+'" y1="'+(top-8)+'" x2="'+mid+'" y2="'+(top+d*sc+8)+'" stroke="var(--red)" stroke-dasharray="4 3"/>';
+ var sp=(d-10*Dn)/(rC-1);
+ [-1,1].forEach(function(sd){for(var r=0;r<rC;r++){var y=top+(5*Dn+r*sp)*sc,odd=(r%2===0),nc=odd?cols:cols-1;
+   for(var c=0;c<nc;c++){var x=mid+sd*(15*Dn+(odd?c:c+0.5)*15*Dn)*sc;s+='<circle cx="'+x+'" cy="'+y+'" r="2.4" fill="var(--bolt)"/>';}}});
+ s+='<text x="'+mid+'" y="'+(top+d*sc+30)+'" text-anchor="middle" font-size="11" fill="#333">L = 2·(n+1)·15D = '+f0(Lp)+' mm · '+rC+' filas a '+f1(sp)+' mm · columnas a 15D = '+f1(15*Dn)+' mm</text>';
+ return s+'</svg>';
+}
+
+// ================================================================
+// INICIO
+// ================================================================
+function showTab(id){document.querySelectorAll('.tab-pane').forEach(function(p){p.classList.toggle('on',p.id===id);});document.querySelectorAll('#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===id);});window.scrollTo({top:0,behavior:'smooth'});}
+function resetAll(){
+ ['T','rows','hA','Ln','rowsC'].forEach(function(k){$(k).value=DEF[k];});
+ ['CD','temp','esp','Dn'].forEach(function(k){$(k).value=DEF[k];});
+ setEspecie(DEF.esp); ST.bIn=DEF.bIn;ST.dIn=DEF.dIn;ST.D=DEF.D;ST.tA=DEF.tA;ST.tBIn=DEF.tBIn;
+ renderChips(); recalc();
+}
+document.addEventListener('DOMContentLoaded',function(){
+ ['T','rows','hA','Ln','rowsC'].forEach(function(k){$(k).addEventListener('input',recalc);});
+ ['CD','temp','Dn'].forEach(function(k){$(k).addEventListener('change',recalc);});
+ $('esp').addEventListener('change',function(){if(this.value!=='cus')setEspecie(this.value);recalc();});
+ MAT.forEach(function(m){$(m).addEventListener('input',function(){$('esp').value='cus';recalc();});});
+ document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){showTab(b.dataset.t);};});
+ resetAll();
+});
+</script>
+</body>
+</html>

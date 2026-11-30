@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Viga de tirantes abulonados — CIRSOC 601·2016 | Sibratech</title>
+<meta name="description" content="Ejercicio interactivo: viga armada con tirantes de madera unidos con bulones. Flexión, corte, apoyo, deformación, resistencia lateral de bulones y distribución por fuerza de deslizamiento según CIRSOC 601-2016 y Suplementos 2020.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#E10600; --red-bg:#fff0f0; --red-dk:#b80400;
+  --ok:#1a7f40; --ok-bg:#eafaf1; --fail:#c0392b; --fail-bg:#fdecea;
+  --blue:#1a5fa8; --blue-bg:#eaf1fb; --grey:#f4f4f6; --border:#dde1e7;
+  --text:#1a1a1a; --text2:#555; --sidebar-w:300px;
+  --wood:#e6cfa3; --wood2:#d9bb85; --woodl:#8a6a3a; --bolt:#2b2f36;
+  --font-head:'Jost','Century Gothic',system-ui,sans-serif; --font-body:'Jost','Century Gothic',system-ui,sans-serif; --font-mono:'JetBrains Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-body);background:#f0f2f5;color:var(--text);font-size:13px}
+h1,h2,h3,h4,h5{font-family:var(--font-head)}
+input,select,button{font-family:inherit;font-size:12px}
+.app{display:flex;min-height:100vh}
+/* sidebar */
+.sidebar{width:var(--sidebar-w);min-width:var(--sidebar-w);background:#1a1a1a;color:#f0f0f0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#444 #1a1a1a}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid #2a2a2a;display:flex;align-items:center;gap:10px;text-decoration:none}
+.mosaic{display:grid;grid-template-columns:repeat(3,10px);grid-template-rows:repeat(3,10px);gap:2px;flex-shrink:0}
+.mosaic span{display:block}
+.sb-logo .logo-text{line-height:1.15}
+.sb-logo .logo-text b{font-family:var(--font-head);font-size:16px;font-weight:700;letter-spacing:.02em;color:#fff;display:block}
+.sb-logo .logo-text b em{color:var(--red);font-style:normal}
+.sb-logo .logo-text small{display:block;font-size:6px;letter-spacing:.44em;color:#9AA0A0;margin:1px 0 4px}
+.sb-logo .logo-text span{font-size:9px;color:#aaa;letter-spacing:.5px}
+.sb-section{padding:12px 14px 10px;border-bottom:1px solid #252525}
+.sb-section-title{font-family:var(--font-head);font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#888;margin-bottom:8px}
+.sb-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.sb-row label{font-size:11px;color:#aaa;min-width:92px;flex-shrink:0}
+.sb-row input,.sb-row select,.sb-two input,.sb-two select,.sb-three input{flex:1;width:100%;background:#2a2a2a;border:1px solid #3a3a3a;color:#f0f0f0;border-radius:4px;padding:5px 8px;outline:none;min-width:0}
+.sb-row input:focus,.sb-row select:focus,.sb-two input:focus,.sb-two select:focus,.sb-three input:focus{border-color:var(--red)}
+input[type=number]{text-align:right}
+select option{background:#2a2a2a}
+.sb-two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.sb-three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:6px}
+.sb-two label,.sb-three label{font-size:10px;color:#aaa;display:block;margin-bottom:2px}
+.chip-row{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:6px}
+.pchip{font-family:var(--font-head);font-size:10px;font-weight:600;background:#2a2a2a;border:1.5px solid #3a3a3a;border-radius:5px;padding:3px 7px;cursor:pointer;color:#ccc;line-height:1.2;transition:all .12s}
+.pchip .pp{display:block;font-size:8px;font-weight:400;color:#888;font-family:var(--font-mono)}
+.pchip:hover{border-color:#888;color:#fff}
+.pchip.sel{background:var(--red);border-color:var(--red);color:#fff}
+.pchip.sel .pp{color:rgba(255,255,255,.75)}
+.chip-lbl{font-size:10px;color:#bbb;margin:2px 0 4px}
+.info-box{background:#111;border:1px solid #2a2a2a;border-radius:5px;padding:7px 9px;font-family:var(--font-mono);font-size:9.5px;color:#aaa;line-height:1.55;margin-bottom:6px}
+.info-box strong{color:#e8c060}
+.sb-note{background:#111;border:1px solid #2a2a2a;color:#999;font-size:10px;border-radius:5px;padding:6px 9px;line-height:1.45}
+.pb-toggle{display:flex;align-items:center;gap:6px;margin:2px 0 6px;font-size:10.5px;color:#ccc}
+.pb-toggle input{accent-color:var(--red)}
+.btn-calc{width:100%;background:var(--red);color:#fff;border:none;border-radius:6px;padding:10px;font-family:var(--font-head);font-size:12px;font-weight:700;letter-spacing:.5px;cursor:pointer}
+.btn-calc:hover{background:var(--red-dk)}
+.btn-sec{width:100%;margin-top:6px;background:#2a2a2a;color:#ddd;border:1px solid #3a3a3a;border-radius:6px;padding:8px;font-family:var(--font-head);font-size:11px;font-weight:600;cursor:pointer}
+.btn-sec:hover{border-color:#888}
+/* main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:#fff;border-bottom:3px solid var(--red);padding:14px 24px 12px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.topbar h1{font-size:17px;font-weight:900}
+.topbar h1 span{color:var(--red)}
+.topbar .sub{font-size:11px;color:#888;font-family:var(--font-head);letter-spacing:.3px;margin-top:1px}
+.topbar .badge{margin-left:auto;background:var(--grey);border:1px solid var(--border);border-radius:5px;padding:5px 12px;font-family:var(--font-head);font-size:10px;font-weight:700;color:#555;letter-spacing:.5px}
+.topbar a.back{font-family:var(--font-head);font-size:10px;font-weight:700;color:var(--red);text-decoration:none;letter-spacing:.4px}
+.tab-pane{padding:20px 24px 40px}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.kpi{border-radius:8px;padding:12px 14px;border:1px solid var(--border);background:#fff}
+.kpi.ok{background:#f0fbf4;border-color:#a0d8b4}
+.kpi.no{background:#fff5f5;border-color:#f5c0c0}
+.kpi.nb2{background:#f0f6ff;border-color:#a8c4f0}
+.kpi-val{font-family:var(--font-head);font-size:18px;font-weight:700}
+.kpi-lbl{font-size:10px;color:var(--text2);margin-top:2px;font-family:var(--font-head)}
+.card{background:#fff;border-radius:8px;border:1px solid var(--border);margin-bottom:16px;overflow:hidden}
+.card-head{padding:11px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--grey);flex-wrap:wrap}
+.card-head h3{font-size:12px;font-weight:700;letter-spacing:.2px}
+.card-head .refs{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.card-body{padding:14px 16px}
+.enun p{font-size:12.5px;line-height:1.6;margin:0 0 6px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}
+th{background:var(--grey);font-family:var(--font-head);font-size:10px;font-weight:700;letter-spacing:.3px;padding:6px 8px;text-align:left;border-bottom:2px solid var(--border);color:var(--text2)}
+td{padding:5px 8px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+td.hi{font-family:var(--font-mono);font-weight:600}
+td.okc{color:var(--ok);font-weight:700;font-family:var(--font-head)}
+td.noc{color:var(--fail);font-weight:700;font-family:var(--font-head)}
+tr.gov td{background:#fff8e6;font-weight:700}
+.fm{background:var(--grey);border-left:3px solid var(--red);border-radius:0 5px 5px 0;padding:8px 12px;margin:7px 0;font-family:var(--font-mono);font-size:11.5px;line-height:1.7;overflow-x:auto}
+.fm-lbl{font-family:var(--font-head);font-size:10px;font-weight:700;color:var(--text2);margin-bottom:3px;text-transform:uppercase;letter-spacing:.3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fm-res{color:var(--red);font-weight:700;margin-top:2px;font-size:12px}
+.vr{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:6px;margin:6px 0;font-size:11.5px;flex-wrap:wrap}
+.vr.ok{background:var(--ok-bg)}.vr.fail{background:var(--fail-bg)}
+.vb{font-family:var(--font-head);font-size:10px;font-weight:700;letter-spacing:.5px;padding:3px 8px;border-radius:4px;flex-shrink:0}
+.vb.ok{background:var(--ok);color:#fff}.vb.fail{background:var(--fail);color:#fff}
+.vr-txt{font-family:var(--font-mono);font-size:11px;flex:1}
+.vr-val{font-family:var(--font-mono);font-weight:600;font-size:11.5px;margin-left:auto}
+.nota{background:#f8f9fb;border:1px solid var(--border);border-radius:5px;padding:7px 10px;margin:6px 0;font-size:11.5px;color:var(--text2);line-height:1.55}
+.nota.blue{background:var(--blue-bg);border-color:#b8d0f0;color:#1a3a6a}
+.nota.warn{background:#fffbea;border-color:#e8d060;color:#6a4a00}
+.h4{font-family:var(--font-head);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:#444;margin:14px 0 6px;font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.summ{background:#fff;border-radius:8px;border:2px solid var(--red);margin-top:20px;overflow:hidden}
+.summ h3{background:var(--red);color:#fff;font-size:12px;font-weight:700;letter-spacing:.5px;padding:10px 16px}
+.summ-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border)}
+.summ-grid>div{background:#fff;padding:10px 14px}
+.si-lbl{font-family:var(--font-head);font-size:9px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.si-val{font-family:var(--font-mono);font-size:12px;font-weight:600}
+.drawing{overflow-x:auto;padding:4px 0}
+.drawing svg{display:block;width:100%;height:auto;min-width:640px}
+svg text{font-family:var(--font-mono)}
+/* demo */
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin:2px 0 8px}
+.seg button{background:#fff;border:none;border-right:1px solid var(--border);padding:7px 12px;font-family:var(--font-head);font-size:10.5px;font-weight:700;color:#555;cursor:pointer}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--red);color:#fff}
+.slider-row{display:flex;align-items:center;gap:10px;margin:4px 0 10px;flex-wrap:wrap;font-size:11.5px}
+.slider-row input[type=range]{flex:1;min-width:200px;accent-color:var(--red)}
+.slider-row .sv{font-family:var(--font-mono);font-weight:600;min-width:170px}
+.cmp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.cmp>div{border:1px solid var(--border);border-radius:6px;padding:8px 10px;background:#fff}
+.cmp .l{font-family:var(--font-head);font-size:9px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.5px}
+.cmp .v{font-family:var(--font-mono);font-size:14px;font-weight:700;margin-top:2px}
+.cmp .r{font-size:10.5px;color:var(--text2)}
+.bar{height:6px;background:#eee;border-radius:3px;margin-top:5px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--red)}
+/* norm buttons + modal */
+.nb{display:inline-flex;align-items:center;background:var(--blue-bg);border:1px solid #b8d0f0;border-radius:4px;padding:1px 7px;font-family:var(--font-head);font-size:9.5px;font-weight:700;color:var(--blue);cursor:pointer;white-space:nowrap;transition:all .12s;text-transform:none;letter-spacing:0}
+.nb:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.nb.cx{background:#f3f0fa;border-color:#d4c8ee;color:#5a3f9e}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-box{background:#fff;border-radius:10px;width:min(700px,94vw);max-height:88vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.modal-hdr{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff}
+.modal-hdr .mbadge{background:var(--red);color:#fff;font-family:var(--font-head);font-size:11px;font-weight:700;padding:4px 10px;border-radius:4px;white-space:nowrap}
+.modal-hdr .mtitle{font-size:14px;font-weight:700;font-family:var(--font-head)}
+.modal-hdr button{margin-left:auto;background:none;border:none;cursor:pointer;font-size:20px;color:#888;line-height:1}
+.modal-content{padding:16px 18px;font-size:12.5px;line-height:1.6}
+.modal-content p{margin:0 0 8px}
+.modal-form{background:#f4f6f9;border-radius:5px;padding:10px 14px;font-family:var(--font-mono);font-size:11px;white-space:pre-wrap;margin:10px 0;border-left:3px solid var(--blue)}
+.modal-note{background:#fffce8;border:1px solid #e8d870;border-radius:5px;padding:8px 12px;margin:10px 0;font-size:11.5px;color:#5a4800}
+.modal-table{border-collapse:collapse;width:100%;font-size:11.5px;margin:10px 0}
+.modal-table th,.modal-table td{border:1px solid var(--border);padding:4px 7px}
+.modal-src{font-size:11px;color:#777;border-top:1px solid var(--border);padding-top:8px;margin-top:10px}
+.modal-src a{color:var(--blue)}
+@media(max-width:900px){.app{flex-direction:column}.sidebar{width:100%;min-width:0;height:auto;position:static}.kpi-row,.cmp{grid-template-columns:repeat(2,1fr)}.summ-grid{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media print{.sidebar,.btn-calc{display:none}body{background:#fff}.card,.summ{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal-box">
+    <div class="modal-hdr"><span class="mbadge" id="m-badge"></span><span class="mtitle" id="m-title"></span><button onclick="closeModalDirect()" aria-label="Cerrar">✕</button></div>
+    <div class="modal-content" id="m-body"></div>
+  </div>
+</div>
+
+<div class="app">
+<!-- ═════════════ SIDEBAR ═════════════ -->
+<aside class="sidebar">
+  <a class="sb-logo" href="../../cursos-charlas/metalica-madera/" title="Sibratech Group — volver al curso">
+    <div class="mosaic"><span style="background:#E10600"></span><span style="background:#E10600"></span><span style="background:#f0f0f0"></span><span style="background:#E10600"></span><span style="background:#f0f0f0"></span><span style="background:#9AA0A0"></span><span style="background:#f0f0f0"></span><span style="background:#9AA0A0"></span><span style="background:#9AA0A0"></span></div>
+    <div class="logo-text"><b><em>SIBRA</em>TECH</b><small>GROUP</small><span>CIRSOC 601 · 2016 · Suplementos 2020</span></div>
+  </a>
+
+  <div class="sb-section">
+    <div class="sb-section-title">Cargas y geometría</div>
+    <div class="sb-row"><label>q (N/m)</label><input type="number" id="q" value="8000" step="100" min="1"></div>
+    <div class="sb-two">
+      <div><label>Luz libre (m)</label><input type="number" id="Llib" value="2.8" step="0.05" min="0.5"></div>
+      <div><label>Apoyo a (cm)</label><input type="number" id="ap" value="20" step="1" min="5"></div>
+    </div>
+    <div class="sb-row"><label>Carga larga dur.</label><input type="number" id="ld" value="100" step="5" min="0" max="100" title="% de q que es permanente o de larga duración"></div>
+    <div class="sb-row"><label>Flecha admisible</label>
+      <select id="lim"><option value="300" selected>l/300 · viviendas y oficinas</option><option value="240">l/240 · comercio, institucional</option><option value="200">l/200 · industrial / rural</option></select></div>
+    <div id="solic" class="info-box"></div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-title">Madera</div>
+    <div class="sb-row"><label>Especie / clase</label>
+      <select id="esp">
+        <option value="pp1">Pino paraná · clase 1</option>
+        <option value="pp2" selected>Pino paraná · clase 2</option>
+        <option value="pp3">Pino paraná · clase 3</option>
+        <option value="pt1">Pino taeda/elliotti · clase 1</option>
+        <option value="cus">Personalizado</option>
+      </select></div>
+    <div class="sb-three">
+      <div><label>Fb</label><input type="number" id="Fb" step="0.1"></div>
+      <div><label>Ft</label><input type="number" id="Ft" step="0.1"></div>
+      <div><label>Fv</label><input type="number" id="Fv" step="0.05"></div>
+      <div><label>Fc⊥</label><input type="number" id="Fcp" step="0.05"></div>
+      <div><label>E</label><input type="number" id="E" step="100"></div>
+      <div><label>E0,05</label><input type="number" id="E05" step="100"></div>
+      <div><label>Emín</label><input type="number" id="Emin" step="100"></div>
+      <div><label>G</label><input type="number" id="G" step="0.01"></div>
+      <div><label>ρ (kg/m³)</label><input type="number" id="rho" step="10"></div>
+    </div>
+    <div class="sb-note">Valores en N/mm². Al editar uno, la especie pasa a «Personalizado».</div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-title">Factores de ajuste</div>
+    <div class="sb-row"><label>C<sub>D</sub> (duración)</label>
+      <select id="CD"><option value="0.9">0,90 · permanente</option><option value="1" selected>1,00 · sobrecarga de uso</option><option value="1.15">1,15 · 2 meses</option><option value="1.25">1,25 · 7 días</option><option value="1.6">1,60 · viento / sismo</option></select></div>
+    <div class="sb-row"><label>Temperatura</label>
+      <select id="temp"><option value="0" selected>T ≤ 40 °C</option><option value="1">40 °C &lt; T ≤ 52 °C</option></select></div>
+    <div class="sb-row"><label>Servicio</label><select id="serv" disabled><option>Seco · C<sub>M</sub> = 1</option></select></div>
+    <div class="sb-row"><label>Flecha con</label>
+      <select id="Edef"><option value="E05" selected>E′0,05 (conservador)</option><option value="E">E′ medio</option></select></div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-title">Sección armada</div>
+    <div class="chip-lbl">N° de tirantes encimados</div>
+    <div class="chip-row" id="ch-n"></div>
+    <div class="chip-lbl">Ancho b (pulgadas)</div>
+    <div class="chip-row" id="ch-b"></div>
+    <div class="chip-lbl">Altura de cada tirante d₁ (pulgadas)</div>
+    <div class="chip-row" id="ch-d1"></div>
+    <div id="secInfo" class="info-box"></div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-section-title">Bulones F-24</div>
+    <div class="chip-lbl">Diámetro D</div>
+    <div class="chip-row" id="ch-D"></div>
+    <div class="sb-two">
+      <div><label>Bulones por sección</label><select id="nf"><option value="1" selected>1 (una fila)</option><option value="2">2 (dos filas)</option></select></div>
+      <div><label>Distribución</label><select id="met"><option value="ex" selected>Posición exacta</option><option value="zo">Por zonas</option></select></div>
+    </div>
+    <div class="sb-two">
+      <div><label>Zonas por semiviga</label><input type="number" id="nz" value="3" min="1" max="10" step="1"></div>
+      <div><label>Sep. mín. en la fila</label><select id="smin"><option value="7" selected>7D (Tabla 8.2-1)</option><option value="4">4D</option></select></div>
+    </div>
+    <label class="pb-toggle"><input type="checkbox" id="cen" checked> Bulón constructivo en el centro</label>
+    <div id="bolInfo" class="info-box"></div>
+  </div>
+
+  <div class="sb-section">
+    <button class="btn-calc" onclick="recalc()">⟳ Recalcular todo</button>
+    <button class="btn-sec" onclick="resetAll()">↺ Volver a los datos del ejercicio</button>
+    <button class="btn-sec" onclick="window.print()">⎙ Imprimir / PDF</button>
+  </div>
+</aside>
+
+<!-- ═════════════ MAIN ═════════════ -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h1>Viga armada con <span>tirantes abulonados</span></h1>
+      <div class="sub">Memoria de cálculo interactiva · Estructuras de Madera · Ejercicio N° 17</div>
+    </div>
+    <a class="back" href="../../cursos-charlas/metalica-madera/">← Volver al curso</a>
+    <div class="badge">CIRSOC 601 · 2016</div>
+  </div>
+
+  <div class="tab-pane">
+    <div class="kpi-row" id="kpi"></div>
+
+    <div class="card">
+      <div class="card-head"><h3>Enunciado</h3></div>
+      <div class="card-body enun" id="c0"></div>
+    </div>
+
+    <div class="card" id="demo">
+      <div class="card-head"><h3>0. ¿Por qué abulonar? Tirantes sueltos contra sección única</h3>
+        <span class="refs"><button class="nb" onclick="openModal('COL')">Collignon</button><button class="nb" onclick="openModal('A825')">Art. 8.2.5</button><button class="nb cx" onclick="openModal('GAM')">Método γ</button></span></div>
+      <div class="card-body">
+        <div class="seg" id="demoSeg">
+          <button data-m="free">Sueltos, sin fricción</button>
+          <button data-m="bolt">Con los bulones del ejercicio</button>
+          <button data-m="rig">Unión rígida (pieza única)</button>
+        </div>
+        <div class="slider-row"><span>Separación entre bulones s:</span><input type="range" id="sl" min="0" max="1000" step="1" value="500"><span class="sv" id="slv"></span></div>
+        <div class="drawing" id="demoSvg"></div>
+        <div class="cmp" id="demoCmp"></div>
+        <div id="demoTxt"></div>
+      </div>
+    </div>
+
+    <div class="card"><div class="card-head"><h3>1. Solicitaciones</h3></div><div class="card-body" id="c1"></div></div>
+    <div class="card"><div class="card-head"><h3>2. Valores de diseño y predimensionado</h3><span class="refs"><button class="nb" onclick="openModal('S111')">Tabla S.1.1.1-3</button><button class="nb" onclick="openModal('T431')">Tabla 4.3-1</button></span></div><div class="card-body" id="c2"></div></div>
+    <div class="card"><div class="card-head"><h3>3. Flexión: C<sub>F</sub>, estabilidad lateral C<sub>L</sub> y tensión de trabajo</h3><span class="refs"><button class="nb" onclick="openModal('E431')">Expr. 4.3-1</button><button class="nb" onclick="openModal('T3211')">Tabla 3.2.1-1</button><button class="nb" onclick="openModal('E3214')">Expr. 3.2.1-3 / -4</button></span></div><div class="card-body" id="c3"></div></div>
+    <div class="card"><div class="card-head"><h3>4. Corte paralelo a las fibras</h3><span class="refs"><button class="nb" onclick="openModal('A322')">Art. 3.2.2</button></span></div><div class="card-body" id="c4"></div></div>
+    <div class="card"><div class="card-head"><h3>5. Compresión perpendicular a las fibras en el apoyo</h3><span class="refs"><button class="nb" onclick="openModal('A362')">Art. 3.6.2</button></span></div><div class="card-body" id="c5"></div></div>
+    <div class="card"><div class="card-head"><h3>6. Deformación</h3><span class="refs"><button class="nb" onclick="openModal('A323')">Art. 3.2.3</button></span></div><div class="card-body" id="c6"></div></div>
+    <div class="card"><div class="card-head"><h3>7. Resistencia lateral de un bulón</h3><span class="refs"><button class="nb" onclick="openModal('T821')">Tabla 8.2-1</button><button class="nb" onclick="openModal('T8211')">Tabla 8.2.1.1-1</button><button class="nb" onclick="openModal('T8212')">Tabla 8.2.1.1-2</button><button class="nb" onclick="openModal('S41')">Supl. 4</button></span></div><div class="card-body" id="c7"></div></div>
+    <div class="card"><div class="card-head"><h3>8. Fuerza de deslizamiento y distribución de bulones</h3><span class="refs"><button class="nb" onclick="openModal('COL')">Collignon</button><button class="nb" onclick="openModal('T821')">Tabla 8.2-1</button></span></div><div class="card-body" id="c8"></div></div>
+    <div class="card"><div class="card-head"><h3>9. Tracción en la sección neta (verificación complementaria)</h3><span class="refs"><button class="nb cx" onclick="openModal('DIN')">Criterio DIN</button><button class="nb" onclick="openModal('A82')">Art. 8.2</button></span></div><div class="card-body" id="c9"></div></div>
+
+    <div class="summ" id="summ"></div>
+    <div class="nota" style="margin-top:14px">Material didáctico de la cátedra. Los botones azules abren un resumen del artículo o tabla del <b>Reglamento CIRSOC 601-2016</b> o de sus <b>Suplementos (edición 2020)</b> con el enlace a la página del PDF oficial de INTI. Los violetas son criterios complementarios que el reglamento no trata.</div>
+  </div>
+</main>
+</div>
+
+<script>
+// ================================================================
+// REFERENCIAS NORMATIVAS
+// ================================================================
+var R_WEB='https://www.inti.gob.ar/assets/uploads/files/cirsoc/aprobados%20en%202016/CIRSOC601-completo.pdf';
+var S_WEB='https://www.inti.gob.ar/assets/uploads/files/cirsoc/area600/Suplementos%20del%20CIRSOC%20601-2020.pdf';
+function srcR(p){return '<div class="modal-src">Reglamento CIRSOC 601-2016 · <a href="'+R_WEB+'#page='+p+'" target="_blank" rel="noopener">abrir el PDF oficial en la pág. '+p+'</a></div>';}
+function srcS(p){return '<div class="modal-src">Suplementos CIRSOC 601, edición 2020 · <a href="'+S_WEB+'#page='+p+'" target="_blank" rel="noopener">abrir el PDF oficial en la pág. '+p+'</a></div>';}
+var NORMAS={
+ S111:{badge:'Tabla S.1.1.1-3',title:'Pino paraná: valores de diseño de referencia',body:
+  '<p>Madera aserrada de <i>Araucaria angustifolia</i> (pino paraná) de Misiones, clasificada con el método del Apéndice 1 del Suplemento 1. Rige para espesor nominal ≥ 50 mm y flexión de canto.</p>'+
+  '<table class="modal-table"><tr><th>Clase</th><th>Fb</th><th>Ft</th><th>Fv</th><th>Fc⊥</th><th>Fc</th><th>E</th><th>E0,05</th><th>Emín</th><th>ρ0,05</th></tr>'+
+  '<tr><td>1</td><td>10,6</td><td>6,3</td><td>1,1</td><td>1,0</td><td>7,5</td><td>13300</td><td>8900</td><td>5700</td><td>440</td></tr>'+
+  '<tr><td>2</td><td>6,6</td><td>4,1</td><td>0,7</td><td>0,8</td><td>6,3</td><td>11400</td><td>7700</td><td>4900</td><td>390</td></tr>'+
+  '<tr><td>3</td><td>5,0</td><td>3,1</td><td>0,6</td><td>0,8</td><td>5,3</td><td>10000</td><td>6700</td><td>4200</td><td>390</td></tr></table>'+
+  '<p>Tensiones y módulos en N/mm²; densidad (Tabla S.1.1.1-4) en kg/m³. El pino taeda/elliotti clase 1 (IRAM 9670, Tabla S.1.1.3-3) tiene Fb 6,2 · Ft 3,7 · Fv 0,7 · Fc⊥ 0,9 · E 7700 · E0,05 5200 · Emín 3300.</p>'+srcS(24)},
+ T431:{badge:'Tabla 4.3-1',title:'Factores de ajuste para madera aserrada',body:
+  '<div class="modal-form">F′b  = Fb · CD · CM · Ct · CL · CF · Cr\nF′t  = Ft · CD · CM · Ct · CF\nF′v  = Fv · CD · CM · Ct\nF′c⊥ = Fc⊥ · CD · CM · Ct\nE′ = E · CM · Ct      E′0,05 = E0,05 · CM · Ct      E′mín = Emín · CM · Ct</div>'+
+  '<p><b>C<sub>D</sub></b> (Tabla 4.3-2): permanente 0,9 · sobrecarga de uso 1,0 · 2 meses 1,15 · 7 días 1,25 · viento o sismo 1,6. En una combinación se toma el de la carga de menor duración.</p>'+
+  '<p><b>C<sub>M</sub></b> (Tabla 4.3-3): en estado seco vale 1. <b>C<sub>t</sub></b> (Tabla 4.3-4): con 40 °C &lt; T ≤ 52 °C, 0,9 para Ft y los módulos E, y 0,8 para Fb, Fv, Fc y Fc⊥ en estado seco.</p>'+srcR(75)},
+ E431:{badge:'Expr. 4.3-1',title:'Factor de tamaño CF',body:
+  '<div class="modal-form">CF = (150 / d)^0,2 ≤ 1,3</div><p>d es la altura de la sección en flexión, o la mayor dimensión transversal en tracción paralela (mm). Con d &gt; 150 mm, CF &lt; 1: las piezas más altas tienen proporcionalmente menos resistencia.</p>'+srcR(79)},
+ T3211:{badge:'Tabla 3.2.1-1',title:'Longitud efectiva de pandeo lateral le',body:
+  '<p>Viga simplemente apoyada con carga uniformemente distribuida:</p><div class="modal-form">lu/d &lt; 7  →  le = 2,06 lu\nlu/d ≥ 7  →  le = 1,63 lu + 3 d</div>'+
+  '<p>lu es la mayor distancia entre arriostramientos laterales. En este ejercicio la viga sólo está arriostrada en los apoyos, así que lu = luz de cálculo.</p>'+
+  '<p>Art. 3.2.1: si d/b ≤ 2 y los apoyos impiden la rotación, CL = 1. Con d/b &gt; 2 hay que calcular CL o arriostrar el borde comprimido.</p>'+srcR(45)},
+ E3214:{badge:'Expr. 3.2.1-3 / 3.2.1-4',title:'Esbeltez lateral RB y factor CL',body:
+  '<div class="modal-form">RB = √(le · d / b²) ≤ 50\nFbE = 1,20 · E′mín / RB²\nCL = [1 + FbE/F*b]/1,9 − √{ ([1 + FbE/F*b]/1,9)² − (FbE/F*b)/0,95 }</div>'+
+  '<p>F*b es Fb multiplicado por todos los factores de ajuste <b>excepto</b> CL.</p>'+srcR(46)},
+ A322:{badge:'Art. 3.2.2',title:'Corte paralelo a las fibras',body:
+  '<div class="modal-form">fv = V·Q / (I·b)       sección rectangular:  fv = 3V / (2 b d)   (3.2.2-2)</div>'+
+  '<p>Debe ser fv ≤ F′v. Se puede despreciar la carga distribuida que actúa a menos de una altura d del borde interior del apoyo. En el ejercicio se usa el corte en el apoyo, del lado seguro.</p>'+
+  '<div class="modal-note">El reglamento aclara que este procedimiento vale para vigas sólidas. En la viga armada el corte del eje neutro cae dentro del tirante central, que sí es macizo. El corte en las juntas lo toman los bulones (punto 8).</div>'+srcR(47)},
+ A362:{badge:'Art. 3.6.2',title:'Compresión perpendicular a las fibras',body:
+  '<p>La tensión fc⊥ = R / (b · a), calculada sobre el área neta de contacto, no debe superar F′c⊥. En el apoyo de una viga se admite una distribución uniforme de tensiones.</p>'+srcR(72)},
+ A323:{badge:'Art. 3.2.3',title:'Deformaciones',body:
+  '<div class="modal-form">Δf = Kcr · Δi(LD) + Δi(CD)        (3.2.3-1)\nKcr = 1,5  madera aserrada cargada en seco y en servicio seco</div>'+
+  '<p>E es un valor medio y es el adecuado para estructuras usuales. En situaciones críticas el proyectista puede usar <b>E′0,05</b>. Para una sección armada no maciza, el ejercicio adopta E′0,05 como criterio conservador.</p>'+
+  '<p>Las sobrecargas de depósitos suelen tener duración acumulada de 10 años: se tratan como carga de larga duración.</p>'+
+  '<table class="modal-table"><tr><th>Destino</th><th>Final neta (total)</th></tr><tr><td>Viviendas y oficinas</td><td>l/300</td></tr><tr><td>Comercio, recreación, institucional</td><td>l/240</td></tr><tr><td>Industrial o rural, baja ocupación</td><td>l/200</td></tr></table>'+srcR(51)},
+ A82:{badge:'Art. 8.2',title:'Bulones: pre-perforación',body:
+  '<p>Los orificios de los bulones se pre-perforan con un diámetro hasta 8 % mayor que D en madera seca. Por eso la sección neta descuenta 1,08 D por bulón. Se colocan arandelas de diámetro 3D y espesor 0,3D.</p>'+srcR(103)},
+ T821:{badge:'Tabla 8.2-1',title:'Distancias mínimas (D ≥ 6,35 mm, carga lateral)',body:
+  '<table class="modal-table"><tr><th>Distancia</th><th>Carga paralela a las fibras</th></tr><tr><td>Al borde</td><td>3D</td></tr><tr><td>Al extremo cargado (tracción)</td><td>7D</td></tr><tr><td>Al extremo descargado (compresión)</td><td>4D</td></tr><tr><td>Entre fijaciones de una fila</td><td><b>7D</b></td></tr><tr><td>Entre filas</td><td>4D</td></tr></table>'+
+  '<p>Con una fila centrada: b ≥ 2 · 3D = 6D. Con dos filas: b ≥ 3D + 4D + 3D = 10D.</p>'+
+  '<div class="modal-note">Si se adoptan distancias menores, la influencia sobre la resistencia y el riesgo de fisuras quedan bajo responsabilidad del proyectista.</div>'+srcR(106)},
+ T8211:{badge:'Tabla 8.2.1.1-1',title:'Modos de rotura (una sección de corte)',body:
+  '<div class="modal-form">Im   Z = D·lm·Fem / Rd\nIs   Z = D·ls·Fes / Rd\nII   Z = k1·D·ls·Fes / Rd\nIIIm Z = k2·D·lm·Fem / [(1+2Re)·Rd]\nIIIs Z = k3·D·ls·Fem / [(2+Re)·Rd]\nIV   Z = D²/Rd · √[2·Fem·Fyb / (3(1+Re))]\n\nRe = Fem/Fes    Rt = lm/ls\nk1 = [√(Re + 2Re²(1+Rt+Rt²) + Rt²Re³) − Re(1+Rt)] / (1+Re)\nk2 = −1 + √[2(1+Re) + 2Fyb(1+2Re)D² / (3Fem·lm²)]\nk3 = −1 + √[2(1+Re)/Re + 2Fyb(2+Re)D² / (3Fem·ls²)]</div>'+
+  '<p>Z es el menor de los modos. Las expresiones de <b>dos</b> secciones de corte exigen simetría: los laterales cargados en un sentido y el principal en el otro. Ver figura 8.2.1.1-1.</p>'+
+  '<div class="modal-note"><b>Por qué una sección de corte en esta viga.</b> En la flexión, el tirante superior tiende a deslizar hacia un lado y el inferior hacia el otro; el central queda equilibrado. No es la unión simétrica de dos secciones. Se aplica el criterio de «uniones con más de dos secciones de corte»: cada plano se calcula como una unión de una sección de corte, con lm = ls = d₁.</div>'+srcR(111)},
+ T8212:{badge:'Tabla 8.2.1.1-2',title:'Coeficiente de reducción Rd',body:
+  '<div class="modal-form">6,35 ≤ D ≤ 25,4 mm:  Im, Is → 4Kθ    II → 3,6Kθ    IIIm, IIIs, IV → 3,2Kθ\nD &lt; 6,35 mm:  todos los modos → KD\n   KD = 2,2 (D ≤ 4,3)   ·   KD = 0,38D + 0,56 (4,3 &lt; D &lt; 6,35)\nKθ = 1 + 0,25 (θ/90)</div><p>La fuerza de deslizamiento es paralela a las fibras: θ = 0°, Kθ = 1.</p>'+srcR(112)},
+ S41:{badge:'Suplemento 4',title:'Fe, G y Fyb para uniones tipo clavija',body:
+  '<div class="modal-form">Fe// = 77,2 · G        (D ≥ 6,35 mm)\nFe   = 114,4 · G^1,84  (D &lt; 6,35 mm)</div>'+
+  '<p><b>G</b> (Tabla S.4.1.1-2), pino paraná aserrado: clase 1 → 0,41 · clases 2 y 3 → 0,36. Pino taeda/elliotti clase 1 → 0,39.</p>'+
+  '<table class="modal-table"><tr><th>Fyb acero F-24 (Tabla S.4.1.1-3)</th><th>N/mm²</th></tr><tr><td>Bulones D ≥ 9,5 mm</td><td>310</td></tr><tr><td>8,7 &lt; D ≤ 9,5</td><td>310</td></tr><tr><td>6,9 &lt; D ≤ 8,7</td><td>410</td></tr><tr><td>6,0 &lt; D ≤ 6,9</td><td>480</td></tr><tr><td>4,5 &lt; D ≤ 6,0</td><td>550</td></tr></table>'+srcS(42)},
+ A825:{badge:'Art. 8.2.5',title:'Módulo de deslizamiento de una fijación',body:
+  '<div class="modal-form">γ = 246 · D^1,5   (N/mm, por sección de corte y por fijación, laterales de madera)</div><p>Es la rigidez del bulón frente al deslizamiento entre las piezas. Además, el bulón tiene la holgura del orificio, que aquí no se considera. En la demostración se usa este γ como K para el método γ.</p>'+srcR(124)},
+ COL:{badge:'Teoría',title:'Fuerza de deslizamiento (Collignon / Jourawski)',body:
+  '<p>En una viga de sección única, el corte V produce en cada plano horizontal un flujo de corte:</p><div class="modal-form">f_des = V · Q / I      (N/mm)</div>'+
+  '<p>Q es el momento estático, respecto del eje neutro, de la parte de la sección que queda por encima (o por debajo) del plano. En la viga de 3 tirantes iguales las juntas están a d/3 y 2d/3:</p>'+
+  '<div class="modal-form">Q = b·d₁·d₁ = b·d²/9      I = b·d³/12      →  f_des = 4V / (3d)</div>'+
+  '<p>Con carga uniforme V varía linealmente, de V<sub>máx</sub> en el apoyo a 0 en el centro. La fuerza acumulada desde el centro hasta x es el área del triángulo:</p><div class="modal-form">F(x) = q·Q/I · x² / 2</div>'+
+  '<p>Si cada bulón toma Z′, el bulón k se ubica donde F(x<sub>k</sub>) = k·Z′:</p><div class="modal-form">x_k = √( 2·k·Z′·I / (q·Q) )</div>'+
+  '<p>Si los tirantes no se vinculan y no hay fricción, ese flujo no existe: cada tirante flexa alrededor de su propio eje y las caras en contacto se deslizan.</p>'},
+ DIN:{badge:'Complementaria',title:'Tracción en el área neta (criterio DIN)',body:
+  '<p>Verificación tomada de la versión original del ejercicio. Se supone que la mitad inferior de la sección toma la tracción T como una fuerza baricéntrica, con brazo interno 2d/3 entre las resultantes de compresión y tracción:</p>'+
+  '<div class="modal-form">T = M / (2d/3)      An = (b − n·1,08D) · d/2      ft = T / An ≤ F′t</div><p>Los orificios verticales de los bulones reducen el ancho en toda la altura. Del lado comprimido el bulón rellena el orificio y no se descuenta.</p>'},
+ GAM:{badge:'Complementaria',title:'Método γ (vigas con uniones mecánicas)',body:
+  '<p>El CIRSOC 601 no trae un procedimiento para la rigidez de vigas armadas con uniones flexibles. La demostración usa el método γ del Eurocódigo 5 (Anexo B), con K = 246·D^1,5 del art. 8.2.5:</p>'+
+  '<div class="modal-form">γᵢ = 1 / [1 + π²·E·Aᵢ·s / (K·l²)]     (tirante central: γ = 1)\nEI_ef = Σ (E·Iᵢ + γᵢ·E·Aᵢ·aᵢ²)\nσ en el tirante i = E·M/EI_ef · [γᵢ·aᵢ + (z − zᵢ)]</div>'+
+  '<p>Con s → ∞ (sin bulones) γ = 0 y la sección vale la suma de los tirantes. Con s → 0 γ = 1 y la sección trabaja como una pieza única. s es la separación entre bulones (para separación variable, s_ef = 0,75 s_mín + 0,25 s_máx).</p>'+
+  '<div class="modal-note">Uso informativo: sirve para entender el fenómeno, no reemplaza la verificación reglamentaria de los puntos 3 a 9.</div>'}
+};
+function openModal(k){var n=NORMAS[k];if(!n)return;document.getElementById('m-badge').textContent=n.badge;document.getElementById('m-title').textContent=n.title;document.getElementById('m-body').innerHTML=n.body;document.getElementById('modal-overlay').classList.add('show');}
+function closeModalDirect(){document.getElementById('modal-overlay').classList.remove('show');}
+function closeModal(e){if(e.target===document.getElementById('modal-overlay'))closeModalDirect();}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModalDirect();});
+
+// ================================================================
+// DATOS
+// ================================================================
+var ESPECIES={
+ pp1:{Fb:10.6,Ft:6.3,Fv:1.1,Fcp:1.0,E:13300,E05:8900,Emin:5700,G:0.41,rho:440,n:'pino paraná clase 1'},
+ pp2:{Fb:6.6,Ft:4.1,Fv:0.7,Fcp:0.8,E:11400,E05:7700,Emin:4900,G:0.36,rho:390,n:'pino paraná clase 2'},
+ pp3:{Fb:5.0,Ft:3.1,Fv:0.6,Fcp:0.8,E:10000,E05:6700,Emin:4200,G:0.36,rho:390,n:'pino paraná clase 3'},
+ pt1:{Fb:6.2,Ft:3.7,Fv:0.7,Fcp:0.9,E:7700,E05:5200,Emin:3300,G:0.39,rho:420,n:'pino taeda/elliotti clase 1'}
+};
+var MAT_KEYS=['Fb','Ft','Fv','Fcp','E','E05','Emin','G','rho'];
+var BOLTS=[[6.35,'1/4″'],[7.94,'5/16″'],[9.53,'3/8″'],[11.11,'7/16″'],[12.7,'1/2″'],[15.88,'5/8″'],[19.05,'3/4″']];
+var ST={n:3,bIn:3,d1In:5,D:12.7,demo:'bolt',sl:null};
+var DEF={q:8000,Llib:2.8,ap:20,ld:100,lim:'300',esp:'pp2',CD:'1',temp:'0',Edef:'E05',nf:'1',met:'ex',nz:3,smin:'7',cen:true,n:3,bIn:3,d1In:5,D:12.7};
+
+// ================================================================
+// FORMATO
+// ================================================================
+function fmt(v,nd){if(!isFinite(v))return '—';nd=(nd==null)?2:nd;return v.toLocaleString('es-AR',{minimumFractionDigits:nd,maximumFractionDigits:nd});}
+function f0(v){return fmt(v,0);}function f1(v){return fmt(v,1);}function f2(v){return fmt(v,2);}function f3(v){return fmt(v,3);}
+function nb(lbl,k,cx){return '<button class="nb'+(cx?' cx':'')+'" onclick="openModal(\''+k+'\')">'+lbl+'</button>';}
+function FM(lbl,eq,res,refs){return '<div class="fm"><div class="fm-lbl">'+lbl+(refs||'')+'</div><div>'+eq+'</div>'+(res!=null?'<div class="fm-res">'+res+'</div>':'')+'</div>';}
+function VR(ok,expr,val){var c=ok?'ok':'fail';return '<div class="vr '+c+'"><span class="vb '+c+'">'+(ok?'VERIFICA':'NO VERIFICA')+'</span><span class="vr-txt">'+expr+'</span><span class="vr-val">'+val+'</span></div>';}
+function NOTA(h,c){return '<div class="nota'+(c?' '+c:'')+'">'+h+'</div>';}
+function H4(t){return '<div class="h4">'+t+'</div>';}
+function $(id){return document.getElementById(id);}
+function num(id){return parseFloat($(id).value);}
+function inch(x){var w=Math.floor(x),fr=x-w;var s=fr>0.01?(Math.abs(fr-0.5)<0.01?'½':'')+'':'';return (w?w:'')+s+'″';}
+
+// ================================================================
+// CHIPS
+// ================================================================
+function chips(id,items,cur,cb){var h='';items.forEach(function(it){h+='<button class="pchip'+(Math.abs(it[0]-cur)<1e-6?' sel':'')+'" data-v="'+it[0]+'">'+it[1]+(it[2]?'<span class="pp">'+it[2]+'</span>':'')+'</button>';});
+ var el=$(id);el.innerHTML=h;el.querySelectorAll('.pchip').forEach(function(b){b.onclick=function(){cb(parseFloat(b.dataset.v));};});}
+function renderChips(){
+ chips('ch-n',[[2,'2 tirantes'],[3,'3 tirantes']],ST.n,function(v){ST.n=v;renderChips();recalc();});
+ chips('ch-b',[2,3,4,5,6].map(function(x){return [x,x+'″',f1(x*25.4)];}),ST.bIn,function(v){ST.bIn=v;renderChips();recalc();});
+ chips('ch-d1',[3,4,5,6,7,8,9,10].map(function(x){return [x,x+'″',f1(x*25.4)];}),ST.d1In,function(v){ST.d1In=v;renderChips();recalc();});
+ chips('ch-D',BOLTS.map(function(x){return [x[0],x[1],f2(x[0])];}),ST.D,function(v){ST.D=v;renderChips();recalc();});
+}
+function setEspecie(k){var e=ESPECIES[k];if(!e)return;MAT_KEYS.forEach(function(m){$(m).value=e[m];});}
+
+// ================================================================
+// CÁLCULO
+// ================================================================
+function fybFor(D){if(D>=8.7)return 310;if(D>6.9)return 410;if(D>6.0)return 480;if(D>4.5)return 550;if(D>3.6)return 620;return 690;}
+function modes(D,lm,ls,Fem,Fes,Fyb){
+ var Re=Fem/Fes,Rt=lm/ls,small=D<6.35,KD=D<=4.3?2.2:0.38*D+0.56;
+ var R1=small?KD:4,R2=small?KD:3.6,R3=small?KD:3.2;
+ var k1=(Math.sqrt(Re+2*Re*Re*(1+Rt+Rt*Rt)+Rt*Rt*Re*Re*Re)-Re*(1+Rt))/(1+Re);
+ var k2=-1+Math.sqrt(2*(1+Re)+2*Fyb*(1+2*Re)*D*D/(3*Fem*lm*lm));
+ var k3=-1+Math.sqrt(2*(1+Re)/Re+2*Fyb*(2+Re)*D*D/(3*Fem*ls*ls));
+ var m={Im:D*lm*Fem/R1,Is:D*ls*Fes/R1,II:k1*D*ls*Fes/R2,IIIm:k2*D*lm*Fem/((1+2*Re)*R3),IIIs:k3*D*ls*Fem/((2+Re)*R3),IV:D*D/R3*Math.sqrt(2*Fem*Fyb/(3*(1+Re)))};
+ return {Re:Re,Rt:Rt,k1:k1,k2:k2,k3:k3,R1:R1,R2:R2,R3:R3,KD:KD,small:small,m:m};
+}
+// método γ (EC5 Anexo B), n = 2 o 3 tirantes iguales
+function gammaSec(n,b,d1,E,K,s,L){
+ var A=b*d1,Ii=b*d1*d1*d1/12,g;
+ if(s===Infinity)g=0;else if(s<=0)g=1;else g=1/(1+Math.PI*Math.PI*E*A*s/(K*L*L));
+ var lay=[];
+ if(n===3){lay=[{g:g,a:d1},{g:1,a:0},{g:g,a:-d1}];}
+ else{var a2=g*d1/(1+g),a1=d1-a2;lay=[{g:g,a:a1},{g:1,a:-a2}];}
+ var EI=0;lay.forEach(function(l){EI+=E*Ii+l.g*E*A*l.a*l.a;});
+ var cmax=0;lay.forEach(function(l){cmax=Math.max(cmax,Math.abs(l.g*l.a)+d1/2);});
+ return {g:g,lay:lay,EI:EI,cmax:cmax};
+}
+
+var LAST=null;
+function recalc(){
+ var q=num('q'),qmm=q/1000,Llib=num('Llib'),a=num('ap')*10,ld=Math.min(Math.max(num('ld'),0),100)/100,lim=parseFloat($('lim').value);
+ var Fb=num('Fb'),Ft=num('Ft'),Fv=num('Fv'),Fcp=num('Fcp'),E=num('E'),E05=num('E05'),Emin=num('Emin'),G=num('G'),rho=num('rho');
+ var CD=parseFloat($('CD').value),hot=$('temp').value==='1',CM=1;
+ var ctE=hot?0.9:1,ctF=hot?0.8:1,ctU=hot?0.8:1;
+ var n=ST.n,b=ST.bIn*25.4,d1=ST.d1In*25.4,d=n*d1,D=ST.D,Dlbl=(BOLTS.filter(function(x){return Math.abs(x[0]-D)<1e-6;})[0]||[0,f2(D)+' mm'])[1];
+ var nf=parseInt($('nf').value,10),met=$('met').value,nz=Math.max(1,Math.round(num('nz'))),sk=parseFloat($('smin').value),cen=$('cen').checked;
+ var espN=($('esp').value!=='cus')?ESPECIES[$('esp').value].n:'madera de valores personalizados';
+
+ // 1 · solicitaciones
+ var L=Llib*1000+a, V=qmm*L/2, M=qmm*L*L/8;
+ $('solic').innerHTML='l = <strong>'+f0(L)+' mm</strong> · R = V<sub>máx</sub> = <strong>'+f0(V)+' N</strong><br>M<sub>máx</sub> = <strong>'+f0(M)+' N·mm</strong> = '+f2(M/1e6)+' kN·m';
+
+ // 2 · predimensionado
+ var Fbs=Fb*CD*CM*ctF, Sst=M/Fbs, rr=2, b0=Math.pow(6*Sst/Math.pow(n*rr,2),1/3);
+ // 3 · flexión
+ var S=b*d*d/6, I=b*d*d*d/12, CF=Math.min(Math.pow(150/d,0.2),1.3);
+ var Fbst=Fb*CD*CM*ctF*CF, lu=L, lud=lu/d, le=lud<7?2.06*lu:1.63*lu+3*d;
+ var RB=Math.sqrt(le*d/(b*b)), Eminp=Emin*CM*ctE, FbE=1.2*Eminp/(RB*RB), rat=FbE/Fbst;
+ var CLc=(1+rat)/1.9-Math.sqrt(Math.pow((1+rat)/1.9,2)-rat/0.95), noCL=(d/b<=2), CL=noCL?1:CLc;
+ var Fbp=Fbst*CL, fb=M/S;
+ // 4 · corte
+ var fv=1.5*V/(b*d), Fvp=Fv*CD*CM*ctF;
+ // 5 · apoyo
+ var fcp=V/(b*a), Fcpp=Fcp*CD*CM*ctF;
+ // 6 · flecha
+ var Eu=$('Edef').value==='E05'?E05:E, Ep=Eu*CM*ctE, di=5*qmm*Math.pow(L,4)/(384*Ep*I), df=1.5*ld*di+(1-ld)*di, dadm=L/lim;
+ // 7 · bulón
+ var Fe=D>=6.35?77.2*G:114.4*Math.pow(G,1.84), Fyb=fybFor(D), lm=d1, ls=d1;
+ var MO=modes(D,lm,ls,Fe,Fe,Fyb), Z=Infinity, gov='';
+ for(var k in MO.m){if(MO.m[k]<Z){Z=MO.m[k];gov=k;}}
+ var Zp=Z*CD*CM*ctU, Zsec=nf*Zp, bmin=(nf===1?6:10)*D;
+ // 8 · deslizamiento
+ var Qmax=0,kq=1; for(var j=1;j<n;j++){var Qj=b*j*d1*(d/2-j*d1/2);if(Qj>Qmax){Qmax=Qj;kq=j;}}
+ var QI=Qmax/I, fdesMax=V*QI, Ftot=qmm*QI*Math.pow(L/2,2)/2, xEnd=L/2-a/2, sMin=sk*D;
+ var pos=[], loads=[], zload=[], okFit=true, Nreq=Math.ceil(Ftot/Zsec-1e-9), zones=[];
+ if(met==='ex'){
+   for(var kk=1;kk<Nreq;kk++){var x=Math.sqrt(2*kk*Zsec/(qmm*QI));pos.push(x);}
+   if(pos.length && pos[pos.length-1]>=xEnd-1e-6) okFit=false;
+   pos=pos.filter(function(x){return x<xEnd-1e-6;});
+   pos.push(xEnd);
+ } else {
+   var lz=(L/2)/nz;
+   for(var zi=0;zi<nz;zi++){ // zona 0 = junto al apoyo
+     var xo=L/2-zi*lz, xi=xo-lz, Vz=qmm*xo, Fz=Vz*QI*lz, nb_=Math.max(1,Math.ceil(Fz/Zsec-1e-9)), sz=lz/nb_;
+     zones.push({xi:xi,xo:xo,V:Vz,f:Vz*QI,F:Fz,n:nb_,s:sz});
+     // junto al apoyo se arranca desde su borde interior; en las otras zonas, bulones centrados en su tramo
+     if(zi===0){sz=(xEnd-xi)/nb_;zones[0].s=sz;}
+     for(var t=0;t<nb_;t++){pos.push(zi===0?xEnd-t*sz:xo-(t+0.5)*sz);zload.push(Fz/nb_);}
+   }
+   pos.sort(function(p,q2){return p-q2;});
+ }
+ var all=(cen?[0]:[]).concat(pos), gaps=[], minGap=Infinity, nShort=0;
+ for(var g2=1;g2<all.length;g2++){var gp=all[g2]-all[g2-1];gaps.push(gp);if(gp<minGap)minGap=gp;if(gp<sMin-1e-6)nShort++;}
+ if(!cen&&pos.length){gaps.unshift(2*pos[0]);}
+ // carga de cada bulón (exacto): tramo desde el bulón anterior
+ var Fx=function(x){return qmm*QI*x*x/2;};
+ if(met==='ex'){var prev=0; pos.forEach(function(x,i){var hi=(i===pos.length-1)?L/2:x;loads.push(Fx(hi)-Fx(prev));prev=hi;});}
+ else loads=zload;
+ var maxLoad=Math.max.apply(null,loads.concat([0]));
+ var nHalf=pos.length, nSec=2*nHalf+(cen?1:0), nTot=nSec*nf;
+ var xPrime=Zsec/(QI*qmm*sMin);
+ var endDist=L/2+a/2-xEnd, okEnd=endDist>=7*D-1e-6, okEdge=b>=bmin-1e-6, okSp=nShort===0&&okFit;
+ // 9 · neta
+ var T=M/(2*d/3), Dh=1.08*D, An=(b-nf*Dh)*d/2, ft=T/An, Ftp=Ft*CD*CM*ctE*CF;
+
+ LAST={n:n,b:b,d1:d1,d:d,L:L,qmm:qmm,E:Ep,D:D,nf:nf,pos:pos,M:M,Fbref:Fb*CD*CM*ctF,Zsec:Zsec};
+
+ // ─── sidebar info
+ $('secInfo').innerHTML='Sección '+n+' × '+ST.bIn+'″ × '+ST.d1In+'″<br>b = <strong>'+f1(b)+'</strong> · d₁ = <strong>'+f1(d1)+'</strong> · d = <strong>'+f1(d)+' mm</strong><br>S = '+f0(S)+' mm³ · I = '+fmt(I/1e6,1)+'·10⁶ mm⁴';
+ $('bolInfo').innerHTML='Ø '+Dlbl+' = '+f2(D)+' mm · Fyb = '+Fyb+' · Fe = '+f2(Fe)+'<br>Z′ = <strong>'+f0(Zp)+' N</strong> por plano · '+nf+' por sección<br>Total: <strong>'+nTot+' bulones</strong>';
+
+ // ─── enunciado
+ $('c0').innerHTML='<p>Dimensionar una viga compuesta por <b>'+n+' tirantes de madera aserrada de '+espN+'</b>, encimados y unidos con <b>bulones de acero F-24</b> que atraviesan toda la altura. Carga uniforme <b>q = '+f0(q)+' N/m</b> (combinación crítica de peso propio y sobrecarga de uso), condición de servicio <b>seca</b>, '+(hot?'temperatura entre 40 °C y 52 °C':'en el interior de un depósito, a menos de 40 °C')+'. Se apoya en muros de <b>'+f0(a/10)+' cm</b>, con <b>'+fmt(Llib,2)+' m</b> de luz libre.</p>'+
+  '<p>Todos los datos de la barra lateral se pueden cambiar: la memoria se recalcula sola. El botón «Volver a los datos del ejercicio» restituye el planteo original.</p>';
+
+ // ─── 1
+ $('c1').innerHTML=
+  FM('Longitud de cálculo','l = luz libre + a = '+f0(Llib*1000)+' + '+f0(a)+' mm','l = '+f0(L)+' mm')+
+  '<div class="grid2">'+FM('Reacción y corte máximo','R = V<sub>máx</sub> = q·l/2 = '+f3(qmm)+' × '+f0(L)+' / 2','V = '+f0(V)+' N')+
+  FM('Momento máximo (centro)','M = q·l²/8 = '+f3(qmm)+' × '+f0(L)+'² / 8','M = '+f0(M)+' N·mm')+'</div>';
+
+ // ─── 2
+ $('c2').innerHTML=
+  '<table><tr><th>Valor de referencia ('+espN+')</th><th>N/mm²</th><th>Ajustado</th><th>Factores</th></tr>'+
+  '<tr><td>Flexión Fb</td><td class="hi">'+f1(Fb)+'</td><td class="hi">F*b (sin C<sub>L</sub>, C<sub>F</sub>) = '+f2(Fbs)+'</td><td>C<sub>D</sub>='+f2(CD)+' · C<sub>M</sub>=1 · C<sub>t</sub>='+f2(ctF)+'</td></tr>'+
+  '<tr><td>Tracción Ft</td><td class="hi">'+f1(Ft)+'</td><td class="hi">'+f2(Ftp)+'</td><td>· C<sub>F</sub> · C<sub>t</sub>='+f2(ctE)+'</td></tr>'+
+  '<tr><td>Corte Fv</td><td class="hi">'+f2(Fv)+'</td><td class="hi">'+f2(Fvp)+'</td><td>C<sub>D</sub> · C<sub>M</sub> · C<sub>t</sub></td></tr>'+
+  '<tr><td>Compresión ⊥ Fc⊥</td><td class="hi">'+f2(Fcp)+'</td><td class="hi">'+f2(Fcpp)+'</td><td>C<sub>D</sub> · C<sub>M</sub> · C<sub>t</sub></td></tr>'+
+  '<tr><td>E / E0,05 / Emín</td><td class="hi">'+f0(E)+' / '+f0(E05)+' / '+f0(Emin)+'</td><td class="hi">E′mín = '+f0(Eminp)+'</td><td>C<sub>M</sub> · C<sub>t</sub>='+f2(ctE)+'</td></tr></table>'+
+  FM('Módulo resistente necesario '+nb('Expr. 3.2.1-2','E3214'),'S* = M / F*b = '+f0(M)+' / '+f2(Fbs),'S* = '+f0(Sst)+' mm³')+
+  FM('Proporciones adoptadas','d₁ = 2b &nbsp;y&nbsp; d = '+n+'·d₁ = '+(2*n)+'b &nbsp;→&nbsp; S = b·('+(2*n)+'b)²/6 = '+f2(Math.pow(2*n,2)/6)+'·b³ &nbsp;→&nbsp; b = ∛(S* / '+f2(Math.pow(2*n,2)/6)+')','b ≥ '+f1(b0)+' mm · d₁ ≥ '+f1(2*b0)+' mm · d ≥ '+f1(2*n*b0)+' mm')+
+  NOTA('Sección adoptada (barra lateral): <b>b = '+ST.bIn+'″ = '+f1(b)+' mm</b>, <b>d₁ = '+ST.d1In+'″ = '+f1(d1)+' mm</b>, <b>d = '+n+' × '+f1(d1)+' = '+f1(d)+' mm</b>. Se elige un poco más grande que el mínimo porque los orificios de los bulones debilitan la sección. '+(b<b0-0.5?'<b style="color:var(--fail)">El ancho adoptado es menor que el predimensionado.</b>':''),'blue');
+
+ // ─── 3
+ $('c3').innerHTML=
+  FM('Factor de tamaño '+nb('Expr. 4.3-1','E431'),'C<sub>F</sub> = (150 / d)<sup>0,2</sup> = (150 / '+f1(d)+')<sup>0,2</sup> ≤ 1,3','C<sub>F</sub> = '+f3(CF))+
+  FM('Tensión sin C<sub>L</sub>','F*b = Fb · C<sub>D</sub> · C<sub>M</sub> · C<sub>t</sub> · C<sub>F</sub> = '+f1(Fb)+' × '+f2(CD)+' × 1 × '+f2(ctF)+' × '+f3(CF),'F*b = '+f2(Fbst)+' N/mm²')+
+  (noCL?NOTA('d/b = '+f2(d/b)+' ≤ 2 → C<sub>L</sub> = 1 (art. 3.2.1), siempre que los apoyos impidan la rotación.','blue'):
+  FM('Longitud efectiva de pandeo lateral '+nb('Tabla 3.2.1-1','T3211'),'Arriostrada sólo en los apoyos: l<sub>u</sub> = '+f0(lu)+' mm · l<sub>u</sub>/d = '+f2(lud)+(lud<7?' &lt; 7 → l<sub>e</sub> = 2,06·l<sub>u</sub>':' ≥ 7 → l<sub>e</sub> = 1,63·l<sub>u</sub> + 3d = 1,63 × '+f0(lu)+' + 3 × '+f1(d)),'l<sub>e</sub> = '+f0(le)+' mm')+
+  FM('Esbeltez lateral '+nb('Expr. 3.2.1-3','E3214'),'R<sub>B</sub> = √(l<sub>e</sub>·d / b²) = √('+f0(le)+' × '+f1(d)+' / '+f1(b)+'²)','R<sub>B</sub> = '+f2(RB)+(RB<=50?' ≤ 50 ✔':' &gt; 50 ✘ (no se admite)'))+
+  FM('Tensión crítica y factor de estabilidad '+nb('Expr. 3.2.1-4','E3214'),'F<sub>bE</sub> = 1,20·E′mín / R<sub>B</sub>² = 1,20 × '+f0(Eminp)+' / '+f2(RB)+'² = '+f2(FbE)+' N/mm² &nbsp;→&nbsp; F<sub>bE</sub>/F*b = '+f3(rat)+'<br>C<sub>L</sub> = (1 + '+f3(rat)+')/1,9 − √[((1 + '+f3(rat)+')/1,9)² − '+f3(rat)+'/0,95]','C<sub>L</sub> = '+f3(CL)))+
+  FM('Tensión de diseño ajustada','F′b = F*b · C<sub>L</sub> = '+f2(Fbst)+' × '+f3(CL),'F′b = '+f2(Fbp)+' N/mm²')+
+  FM('Tensión de trabajo (sección única, pieza armada)','S = b·d²/6 = '+f1(b)+' × '+f1(d)+'² / 6 = '+f0(S)+' mm³ &nbsp;→&nbsp; f<sub>b</sub> = M / S = '+f0(M)+' / '+f0(S),'f<sub>b</sub> = '+f2(fb)+' N/mm²')+
+  VR(fb<=Fbp&&RB<=50,'f<sub>b</sub> ≤ F′b','f<sub>b</sub> = '+f2(fb)+' · F′b = '+f2(Fbp)+' N/mm² ('+f0(fb/Fbp*100)+' %)')+
+  NOTA('Usar <b>S de la sección completa</b> sólo es válido si los bulones impiden el deslizamiento entre tirantes (punto 8). Sin bulones, el módulo resistente sería el de los tirantes sueltos: <b>'+n+' × b·d₁²/6 = '+f0(n*b*d1*d1/6)+' mm³</b>, '+n+' veces menor (ver punto 0).','warn');
+
+ // ─── 4
+ $('c4').innerHTML=
+  FM('Tensión de corte máxima, en el eje neutro '+nb('Expr. 3.2.2-2','A322'),'f<sub>v</sub> = 3V / (2·b·d) = 3 × '+f0(V)+' / (2 × '+f1(b)+' × '+f1(d)+')','f<sub>v</sub> = '+f3(fv)+' N/mm²')+
+  FM('Tensión de diseño','F′v = Fv · C<sub>D</sub> · C<sub>M</sub> · C<sub>t</sub> = '+f2(Fv)+' × '+f2(CD)+' × 1 × '+f2(ctF),'F′v = '+f2(Fvp)+' N/mm²')+
+  VR(fv<=Fvp,'f<sub>v</sub> ≤ F′v','f<sub>v</sub> = '+f3(fv)+' · F′v = '+f2(Fvp)+' N/mm² ('+f0(fv/Fvp*100)+' %)')+
+  (n===3?NOTA('Con 3 tirantes el eje neutro queda dentro del tirante central, que es macizo: ahí vale la expresión de la sección rectangular.','blue'):NOTA('Con 2 tirantes el eje neutro coincide con la junta. Ahí el corte lo transmiten los bulones (punto 8), no la madera.','warn'));
+
+ // ─── 5
+ $('c5').innerHTML=
+  FM('Tensión en el apoyo '+nb('Art. 3.6.2','A362'),'f<sub>c⊥</sub> = R / (b · a) = '+f0(V)+' / ('+f1(b)+' × '+f0(a)+')','f<sub>c⊥</sub> = '+f3(fcp)+' N/mm²')+
+  FM('Tensión de diseño','F′c⊥ = Fc⊥ · C<sub>D</sub> · C<sub>M</sub> · C<sub>t</sub> = '+f2(Fcp)+' × '+f2(CD)+' × 1 × '+f2(ctF),'F′c⊥ = '+f2(Fcpp)+' N/mm²')+
+  VR(fcp<=Fcpp,'f<sub>c⊥</sub> ≤ F′c⊥','f<sub>c⊥</sub> = '+f3(fcp)+' · F′c⊥ = '+f2(Fcpp)+' N/mm² ('+f0(fcp/Fcpp*100)+' %)');
+
+ // ─── 6
+ $('c6').innerHTML=
+  FM('Módulo para deformaciones '+nb('Art. 3.2.3','A323'),($('Edef').value==='E05'?'Sección armada, no maciza ni encolada: se adopta E′0,05 (criterio conservador). E′0,05 = E0,05 · C<sub>M</sub> · C<sub>t</sub> = '+f0(E05)+' × 1 × '+f2(ctE):'E′ = E · C<sub>M</sub> · C<sub>t</sub> = '+f0(E)+' × 1 × '+f2(ctE)),'E = '+f0(Ep)+' N/mm²')+
+  FM('Flecha instantánea (sección completa)','I = b·d³/12 = '+fmt(I/1e6,2)+'·10⁶ mm⁴ &nbsp;·&nbsp; Δ<sub>i</sub> = 5·q·l⁴ / (384·E·I) = 5 × '+f3(qmm)+' × '+f0(L)+'⁴ / (384 × '+f0(Ep)+' × '+fmt(I,0)+')','Δ<sub>i</sub> = '+f2(di)+' mm')+
+  FM('Flecha final '+nb('Expr. 3.2.3-1','A323'),'Δ<sub>f</sub> = K<sub>cr</sub>·Δ<sub>i(LD)</sub> + Δ<sub>i(CD)</sub> = 1,5 × '+f2(ld*di)+' + '+f2((1-ld)*di)+' &nbsp;('+f0(ld*100)+' % de larga duración)','Δ<sub>f</sub> = '+f2(df)+' mm')+
+  VR(df<=dadm,'Δ<sub>f</sub> ≤ l/'+lim,'Δ<sub>f</sub> = '+f2(df)+' · l/'+lim+' = '+f2(dadm)+' mm')+
+  NOTA('La flecha supone que los bulones no deslizan. En la realidad cada bulón cede un poco (holgura del orificio y módulo γ = 246·D<sup>1,5</sup>), y la viga queda algo más flexible. El punto 0 lo muestra con el método γ.','warn');
+
+ // ─── 7
+ var rowsM='';['Im','Is','II','IIIm','IIIs','IV'].forEach(function(k){rowsM+='<tr'+(k===gov?' class="gov"':'')+'><td>'+k.replace('m','<sub>m</sub>').replace(/s$/,'<sub>s</sub>')+'</td><td class="hi">'+f0(MO.m[k])+' N</td><td>'+(k===gov?'← rige':'')+'</td></tr>';});
+ $('c7').innerHTML=
+  FM('Diámetro máximo por distancia al borde '+nb('Tabla 8.2-1','T821'),(nf===1?'Una fila centrada: b ≥ 2 · 3D = 6D → D ≤ b/6 = '+f1(b)+' / 6':'Dos filas: b ≥ 3D + 4D + 3D = 10D → D ≤ b/10 = '+f1(b)+' / 10'),'D<sub>máx</sub> = '+f2(b/(nf===1?6:10))+' mm · adoptado Ø '+Dlbl+' = '+f2(D)+' mm')+
+  VR(okEdge,'b ≥ '+(nf===1?'6D':'10D'),'b = '+f1(b)+' · '+(nf===1?'6D':'10D')+' = '+f1(bmin)+' mm')+
+  NOTA('<b>Cómo trabaja el bulón.</b> Atraviesa los '+n+' tirantes y corta '+(n-1)+' juntas. En cada junta las piezas tienden a deslizar en sentidos opuestos (arriba comprime, abajo tracciona), así que cada plano se calcula como una <b>unión de una sección de corte</b> entre dos tirantes de altura d₁: <b>l<sub>m</sub> = l<sub>s</sub> = d₁ = '+f1(d1)+' mm</b>. '+nb('ver Tabla 8.2.1.1-1','T8211'),'blue')+
+  FM('Datos '+nb('Supl. 4','S41'),'G = '+f2(G)+' → F<sub>em</sub> = F<sub>es</sub> = '+(D>=6.35?'77,2·G = ':'114,4·G<sup>1,84</sup> = ')+f2(Fe)+' N/mm² · F<sub>yb</sub> = '+Fyb+' N/mm² · R<sub>e</sub> = '+f2(MO.Re)+' · R<sub>t</sub> = '+f2(MO.Rt)+'<br>'+(MO.small?'D &lt; 6,35 mm → R<sub>d</sub> = K<sub>D</sub> = '+f2(MO.KD)+' para todos los modos':'θ = 0° → K<sub>θ</sub> = 1 → R<sub>d</sub> = 4 (I) · 3,6 (II) · 3,2 (III, IV)'),null)+
+  FM('Coeficientes','k₁ = '+f3(MO.k1)+' · k₂ = '+f3(MO.k2)+' · k₃ = '+f3(MO.k3),null)+
+  '<table><tr><th>Modo</th><th>Z por plano de corte</th><th></th></tr>'+rowsM+'</table>'+
+  FM('Resistencia ajustada '+nb('Tabla 8.2.1.2-1','T8211'),'Z′ = Z · C<sub>D</sub> · C<sub>M</sub> · C<sub>t</sub> · C<sub>g</sub> · C<sub>tn</sub> = '+f0(Z)+' × '+f2(CD)+' × 1 × '+f2(ctU)+' × 1 × 1','Z′ = '+f0(Zp)+' N por bulón y por plano'+(nf>1?' → por sección: '+nf+' × '+f0(Zp)+' = '+f0(Zsec)+' N':''))+
+  NOTA('<b>C<sub>g</sub> = 1.</b> El factor de acción de grupo es para filas de fijaciones que reparten una misma fuerza. Acá cada bulón toma el deslizamiento de su propio tramo de viga.','blue');
+
+ // ─── 8
+ var zTab='';
+ if(met==='zo'){zTab='<table><tr><th>Zona</th><th>Tramo desde el centro (mm)</th><th>V al inicio</th><th>f<sub>des</sub> máx</th><th>F en la zona</th><th>Bulones</th><th>Separación</th></tr>';
+   zones.slice().reverse().forEach(function(z,i){var bad=z.s<sMin-1e-6;zTab+='<tr><td>'+(i+1)+'</td><td>'+f0(z.xi)+' – '+f0(z.xo)+'</td><td class="hi">'+f0(z.V)+' N</td><td class="hi">'+f2(z.f)+' N/mm</td><td class="hi">'+f0(z.F)+' N</td><td class="hi">'+z.n+'</td><td class="'+(bad?'noc':'okc')+'">'+f0(z.s)+' mm</td></tr>';});
+   zTab+='</table>';}
+ var pTab='';
+ if(met==='ex'){pTab='<table><tr><th>Bulón</th><th>x desde el centro</th><th>Separación con el anterior</th><th>Fuerza que toma</th></tr>';
+   var all2=(cen?[0]:[]).concat(pos);
+   pos.forEach(function(x,i){var gp=x-(i===0?(cen?0:-x):pos[i-1]);var bad=gp<sMin-1e-6;pTab+='<tr><td>'+(i+1)+(i===pos.length-1?' (apoyo)':'')+'</td><td class="hi">'+f0(x)+' mm</td><td class="'+(bad?'noc':'okc')+'">'+f0(gp)+' mm</td><td class="hi">'+f0(loads[i])+' N</td></tr>';});
+   pTab+='</table>';}
+ $('c8').innerHTML=
+  FM('Flujo de corte en la junta más solicitada '+nb('Collignon','COL'),'Q = '+(n===3?'b · d₁ · d₁ = b·d²/9':'b · d₁ · d₁/2 = b·d²/8')+' = '+f0(Qmax)+' mm³ &nbsp;·&nbsp; I = '+fmt(I,0)+' mm⁴ &nbsp;→&nbsp; Q/I = '+(n===3?'4/(3d) = ':'3/(2d) = ')+fmt(QI*1000,4)+'·10⁻³ 1/mm<br>f<sub>des,máx</sub> = V<sub>máx</sub> · Q/I = '+f0(V)+' × '+fmt(QI,6),'f<sub>des,máx</sub> = '+f2(fdesMax)+' N/mm (en el apoyo; vale 0 en el centro)')+
+  FM('Fuerza total a transmitir por semiviga y por junta','F = área del triángulo = f<sub>des,máx</sub> · (l/2) / 2 = '+f2(fdesMax)+' × '+f0(L/2)+' / 2','F = '+f0(Ftot)+' N → '+f0(Ftot)+' / '+f0(Zsec)+' = '+f2(Ftot/Zsec)+' → <b>'+Nreq+' bulones</b> por semiviga')+
+  (met==='ex'?FM('Posición de cada bulón (método exacto)','F(x<sub>k</sub>) = k · Z′ &nbsp;→&nbsp; x<sub>k</sub> = √(2·k·Z′·I / (q·Q)) = √(k × '+fmt(2*Zsec/(qmm*QI),0)+' mm²) = '+f0(Math.sqrt(2*Zsec/(qmm*QI)))+'·√k mm','El último bulón se ubica en el borde interior del apoyo, x = l/2 − a/2 = '+f0(xEnd)+' mm')+pTab
+   :FM('Distribución por zonas iguales','Semiviga dividida en '+nz+' zonas de '+f0((L/2)/nz)+' mm. En cada una se usa el f<sub>des</sub> del extremo más cercano al apoyo (el mayor) y una separación constante: n = ⌈f<sub>des</sub> · l<sub>zona</sub> / Z′⌉. En la zona del apoyo los bulones se ubican entre el borde interior del apoyo y el límite de la zona, así que quedan más juntos.',null)+zTab)+
+  '<div class="drawing" id="layoutSvg"></div>'+
+  FM('Separación mínima y punto crítico x′ '+nb('Tabla 8.2-1','T821'),'s<sub>mín</sub> = '+sk+'D = '+sk+' × '+f2(D)+' = '+f1(sMin)+' mm. Separación que hace falta en x: s(x) = Z′ / f<sub>des</sub>(x). Se iguala a s<sub>mín</sub>:<br>x′ = Z′ · I / (q · Q · s<sub>mín</sub>) = '+f0(Zsec)+' / ('+fmt(qmm*QI,6)+' × '+f1(sMin)+')','x′ = '+f0(xPrime)+' mm'+(xPrime<L/2?' &lt; l/2 = '+f0(L/2)+' → entre x′ y el apoyo los bulones no entran':' ≥ l/2 → la separación mínima se cumple en toda la viga'))+
+  VR(okSp,'separaciones ≥ '+sk+'D'+(okFit?'':' (no entran todos los bulones antes del apoyo)'),'mínima = '+f0(minGap)+' mm · '+sk+'D = '+f1(sMin)+' mm'+(nShort?' · '+nShort+' tramos cortos':''))+
+  VR(okEnd,'distancia al extremo ≥ 7D','e = '+f0(endDist)+' mm · 7D = '+f1(7*D)+' mm')+
+  VR(maxLoad<=Zsec*1.0001,'fuerza por bulón ≤ Z′','máx = '+f0(maxLoad)+' N · Z′ = '+f0(Zsec)+' N')+
+  (okSp?'':NOTA('<b>No verifica la separación.</b> Cerca del apoyo el deslizamiento es tan grande que los bulones tendrían que estar más cerca que '+sk+'D. Opciones para probar en la barra lateral: más ancho b (más Z′ por modo I y más lugar para dos filas), bulones de otro diámetro, dos bulones por sección o tirantes más altos (menos Q/I).','warn'))+
+  NOTA('Total: '+nHalf+' bulones por semiviga'+(cen?' + 1 constructivo en el centro':'')+' = <b>'+nSec+' secciones</b> × '+nf+' = <b>'+nTot+' bulones Ø '+Dlbl+'</b>, cada uno con arandelas de Ø '+f0(3*D)+' × '+f1(0.3*D)+' mm.','blue');
+
+ // ─── 9
+ $('c9').innerHTML=
+  FM('Fuerza de tracción '+nb('Criterio DIN','DIN',1),'T = M / (2d/3) = '+f0(M)+' / (2 × '+f1(d)+' / 3)','T = '+f0(T)+' N')+
+  FM('Área neta de la mitad traccionada '+nb('Art. 8.2','A82'),'A<sub>n</sub> = (b − '+nf+' × 1,08·D) · d/2 = ('+f1(b)+' − '+nf+' × '+f2(Dh)+') × '+f1(d)+' / 2','A<sub>n</sub> = '+f0(An)+' mm²')+
+  FM('Tensiones','f<sub>t</sub> = T / A<sub>n</sub> = '+f0(T)+' / '+f0(An)+' = '+f2(ft)+' N/mm² &nbsp;·&nbsp; F′t = Ft · C<sub>D</sub> · C<sub>M</sub> · C<sub>t</sub> · C<sub>F</sub> = '+f1(Ft)+' × '+f2(CD)+' × 1 × '+f2(ctE)+' × '+f3(CF),'F′t = '+f2(Ftp)+' N/mm²')+
+  VR(ft<=Ftp,'f<sub>t</sub> ≤ F′t','f<sub>t</sub> = '+f2(ft)+' · F′t = '+f2(Ftp)+' N/mm² ('+f0(ft/Ftp*100)+' %)');
+
+ // ─── KPI + resumen
+ var okFlex=fb<=Fbp&&RB<=50, okAll=okFlex&&fv<=Fvp&&fcp<=Fcpp&&df<=dadm&&okEdge&&okSp&&okEnd&&ft<=Ftp;
+ var K=[{v:f0(fb/Fbp*100)+' %',l:'Flexión f_b / F′b',ok:okFlex},{v:f2(df)+' mm',l:'Flecha final (adm. '+f1(dadm)+')',ok:df<=dadm},{v:f0(Zp)+' N',l:'Z′ por bulón y por plano',ok:null},{v:nTot+' bulones',l:'Separación mín. '+f0(minGap)+' mm ('+sk+'D = '+f0(sMin)+')',ok:okSp&&okEnd&&okEdge}];
+ $('kpi').innerHTML=K.map(function(k){return '<div class="kpi '+(k.ok===null?'nb2':(k.ok?'ok':'no'))+'"><div class="kpi-val">'+k.v+'</div><div class="kpi-lbl">'+k.l+'</div></div>';}).join('');
+ var SI=[['Sección',n+' × '+ST.bIn+'″ × '+ST.d1In+'″ ('+f0(b)+' × '+f0(d)+' mm)'],['Flexión',f2(fb)+' / '+f2(Fbp)+' N/mm² '+(okFlex?'✔':'✘')],['Corte',f3(fv)+' / '+f2(Fvp)+' N/mm² '+(fv<=Fvp?'✔':'✘')],
+  ['Apoyo',f3(fcp)+' / '+f2(Fcpp)+' N/mm² '+(fcp<=Fcpp?'✔':'✘')],['Flecha',f2(df)+' / '+f2(dadm)+' mm '+(df<=dadm?'✔':'✘')],['Sección neta',f2(ft)+' / '+f2(Ftp)+' N/mm² '+(ft<=Ftp?'✔':'✘')],
+  ['Bulón','Ø '+Dlbl+' · modo '+gov+' · Z′ = '+f0(Zp)+' N'],['Cantidad',nTot+' bulones ('+nSec+' secciones)'],['Separaciones',(okSp&&okEnd&&okEdge?'✔ cumplen la Tabla 8.2-1':'✘ no cumplen la Tabla 8.2-1')]];
+ $('summ').innerHTML='<h3>RESUMEN · '+(okAll?'LA SOLUCIÓN VERIFICA':'HAY VERIFICACIONES QUE NO CUMPLEN')+'</h3><div class="summ-grid">'+SI.map(function(s){return '<div><div class="si-lbl">'+s[0]+'</div><div class="si-val">'+s[1]+'</div></div>';}).join('')+'</div>';
+
+ drawLayout(L,a,b,d1,n,D,cen,pos,sMin,xPrime,fdesMax,Zsec,QI,qmm);
+ // demo: s del ejercicio
+ var sp=pos.length>1?pos.map(function(x,i){return i?x-pos[i-1]:(cen?x:2*x);}):[L/2];
+ var sEx=0.75*Math.min.apply(null,sp)+0.25*Math.max.apply(null,sp);
+ LAST.sEx=sEx; LAST.K=246*Math.pow(D,1.5)*nf;
+ if(ST.demo==='bolt'||ST.sl==null){ST.sl=sEx;}
+ syncSlider(); drawDemo();
+}
+
+// ================================================================
+// DIBUJO · distribución de bulones
+// ================================================================
+function drawLayout(L,a,b,d1,n,D,cen,pos,sMin,xPrime,fmax,Zsec,QI,qmm){
+ var W=1000,pad=40,sx=(W-2*pad)/(L+a),x0=pad+(a/2)*sx,Hb=Math.max(60,Math.min(120,n*d1*sx*1.6)),hy=Hb/n,top=40;
+ function X(x){return x0+(L/2+x)*sx;}// x desde el centro
+ var s='<svg viewBox="0 0 '+W+' '+(top+Hb+190)+'" xmlns="http://www.w3.org/2000/svg">';
+ s+='<text x="'+(W/2)+'" y="18" text-anchor="middle" font-size="12" font-weight="600" fill="#333">Elevación (altura exagerada) y diagrama de la fuerza de deslizamiento</text>';
+ for(var i=0;i<n;i++){s+='<rect x="'+X(-L/2-a/2)+'" y="'+(top+i*hy)+'" width="'+((L+a)*sx)+'" height="'+hy+'" fill="var(--wood)" stroke="var(--woodl)" stroke-width="1"/>';}
+ [-L/2,L/2].forEach(function(xs){s+='<rect x="'+X(xs-a/2)+'" y="'+(top+Hb)+'" width="'+(a*sx)+'" height="14" fill="#bbb" stroke="#777"/>';s+='<line x1="'+X(xs)+'" y1="'+(top+Hb+14)+'" x2="'+X(xs)+'" y2="'+(top+Hb+20)+'" stroke="#777"/>';});
+ var all=pos.slice().reverse().map(function(x){return -x;}).concat(cen?[0]:[]).concat(pos);
+ for(var k=0;k<all.length;k++){var x=all[k],bad=false;
+   if(k>0&&all[k]-all[k-1]<sMin-1e-6)bad=true; if(k<all.length-1&&all[k+1]-all[k]<sMin-1e-6)bad=true;
+   var c=bad?'var(--fail)':'var(--bolt)';
+   s+='<line x1="'+X(x)+'" y1="'+(top-6)+'" x2="'+X(x)+'" y2="'+(top+Hb+6)+'" stroke="'+c+'" stroke-width="2.4"/>';
+   s+='<rect x="'+(X(x)-4)+'" y="'+(top-9)+'" width="8" height="4" fill="'+c+'"/><rect x="'+(X(x)-4)+'" y="'+(top+Hb+5)+'" width="8" height="4" fill="'+c+'"/>';}
+ // cotas lado derecho
+ var yC=top+Hb+38, prev=cen?0:null;
+ pos.forEach(function(x,i){var p=(prev===null)?0:prev;var bad=(x-p)<sMin-1e-6&&prev!==null;
+   s+='<line x1="'+X(p)+'" y1="'+yC+'" x2="'+X(x)+'" y2="'+yC+'" stroke="'+(bad?'var(--fail)':'#888')+'" stroke-width="1"/><line x1="'+X(x)+'" y1="'+(yC-4)+'" x2="'+X(x)+'" y2="'+(yC+4)+'" stroke="#888"/>';
+   if((x-p)*sx>22)s+='<text x="'+((X(p)+X(x))/2)+'" y="'+(yC-4)+'" text-anchor="middle" font-size="9" fill="'+(bad?'var(--fail)':'#555')+'">'+Math.round(x-p)+'</text>';
+   prev=x;});
+ s+='<text x="'+X(0)+'" y="'+(yC+14)+'" text-anchor="middle" font-size="9" fill="#555">eje</text>';
+ // diagrama f_des
+ var yD=yC+26, hD=90, sc=hD/fmax;
+ s+='<line x1="'+X(-L/2)+'" y1="'+yD+'" x2="'+X(L/2)+'" y2="'+yD+'" stroke="#999"/>';
+ s+='<polygon points="'+X(-L/2)+','+yD+' '+X(-L/2)+','+(yD+hD)+' '+X(0)+','+yD+' '+X(L/2)+','+(yD+hD)+' '+X(L/2)+','+yD+'" fill="rgba(225,6,0,.10)" stroke="var(--red)" stroke-width="1.2"/>';
+ // capacidad con s mínima: Zsec / sMin
+ var cap=Zsec/sMin*sc; if(cap<hD*1.2){s+='<line x1="'+X(-L/2)+'" y1="'+(yD+cap)+'" x2="'+X(L/2)+'" y2="'+(yD+cap)+'" stroke="var(--blue)" stroke-dasharray="5 3"/><text x="'+(X(L/2)-4)+'" y="'+(yD+cap-3)+'" text-anchor="end" font-size="9" fill="var(--blue)">Z′/s_mín = '+f1(Zsec/sMin)+' N/mm</text>';
+   if(xPrime<L/2){s+='<line x1="'+X(xPrime)+'" y1="'+(top+Hb)+'" x2="'+X(xPrime)+'" y2="'+(yD+hD)+'" stroke="var(--blue)" stroke-dasharray="2 3"/><text x="'+(X(xPrime)-3)+'" y="'+(yD+hD-4)+'" text-anchor="end" font-size="9" fill="var(--blue)">x′ = '+Math.round(xPrime)+'</text>';}}
+ s+='<text x="'+(X(L/2)+6)+'" y="'+(yD+hD)+'" font-size="9" fill="var(--red)">'+f1(fmax)+' N/mm</text><text x="'+(X(-L/2)-4)+'" y="'+(yD+12)+'" text-anchor="end" font-size="9" fill="var(--red)">f_des</text>';
+ s+='</svg>';
+ var el=document.getElementById('layoutSvg'); if(el) el.innerHTML=s+'<div class="nota">En rojo, los bulones con separación menor que la mínima. La línea azul es el flujo de deslizamiento máximo que se puede tomar con bulones a la separación mínima: donde el triángulo la supera (a partir de x′), no hay lugar físico para los bulones necesarios.</div>';
+}
+
+// ================================================================
+// DEMOSTRACIÓN
+// ================================================================
+function slToS(v){ if(v>=1000) return Infinity; if(v<=0) return 0; return 20*Math.pow(10,(v/1000)*Math.log10(5000/20)/1*1); }
+function sToSl(s){ if(s===Infinity) return 1000; if(s<=20) return 0; return Math.round(1000*Math.log10(s/20)/Math.log10(5000/20)); }
+function syncSlider(){var s=ST.demo==='free'?Infinity:(ST.demo==='rig'?0:ST.sl);$('sl').value=sToSl(s);
+ document.querySelectorAll('#demoSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.m===ST.demo);});}
+function currentS(){if(ST.demo==='free')return Infinity;if(ST.demo==='rig')return 0;return ST.sl;}
+function drawDemo(){
+ if(!LAST)return; var P=LAST,n=P.n,b=P.b,d1=P.d1,d=P.d,L=P.L,E=P.E,q=P.qmm,M=P.M,s=currentS();
+ var gs=gammaSec(n,b,d1,E,P.K,s,L), g0=gammaSec(n,b,d1,E,P.K,Infinity,L), g1=gammaSec(n,b,d1,E,P.K,0,L);
+ var EI=gs.EI, kap=M/EI, w=function(EIx){return 5*q*Math.pow(L,4)/(384*EIx);};
+ $('slv').innerHTML=(s===Infinity?'∞ (sin bulones)':(s===0?'0 (unión rígida)':f0(s)+' mm'))+' · γ = '+f3(gs.g);
+ // geometría
+ var W=1000,pad=60,sx=(W-2*pad-230)/L,Hs=d*sx*2.2,top=34,hy=Hs/n;
+ var mag=70/(w(g0.EI)*sx); // misma escala para todos los estados: tirantes sueltos = 70 px
+ var au=2.5; // exageración extra del deslizamiento
+ var th=function(x){return q*(L*L*L-6*L*x*x+4*x*x*x)/(24*EI);};
+ var wy=function(x){return q*x*(L*L*L-2*L*x*x+x*x*x)/(24*EI);};
+ // posiciones verticales (z hacia arriba, desde el eje del conjunto geométrico)
+ var zc=[];for(var i=0;i<n;i++)zc.push(d/2-d1/2-i*d1);
+ var lay=gs.lay; // a con signo (+ arriba), relativo al eje neutro del método γ
+ var zNA=(n===3)?0:(zc[0]-lay[0].a);
+ function pt(x,z,i){var u=th(x)*((z-zc[i])+lay[i].g*lay[i].a)*mag*au, v=wy(x)*mag;return [pad+x*sx+u*sx, top+Hs/2-z*sx*2.2+v*sx];}
+ var svg='<svg viewBox="0 0 '+W+' '+(top+Hs+108)+'" xmlns="http://www.w3.org/2000/svg">';
+ svg+='<text x="'+pad+'" y="18" font-size="11.5" font-weight="600" fill="#333">Elevación deformada · flechas ×'+f0(mag)+', deslizamiento ×'+f0(mag*au)+' · altura ×2,2</text>';
+ var N=48;
+ for(i=0;i<n;i++){var zt=zc[i]+d1/2,zb=zc[i]-d1/2,ptsT=[],ptsB=[];
+   for(var k=0;k<=N;k++){var x=L*k/N;ptsT.push(pt(x,zt,i));ptsB.push(pt(x,zb,i));}
+   var poly=ptsT.concat(ptsB.reverse()).map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ');
+   svg+='<polygon points="'+poly+'" fill="'+(i%2?'var(--wood2)':'var(--wood)')+'" stroke="var(--woodl)" stroke-width="1"/>';}
+ // bulones
+ if(s!==Infinity&&s>0&&isFinite(s)){var nb_=Math.min(60,Math.floor(L/s));for(var kb=0;kb<=nb_;kb++){var xb=L/2+(kb-nb_/2)*s;if(xb<0||xb>L)continue;var pp=[];for(i=0;i<n;i++){pp.push(pt(xb,zc[i]+d1/2*(i===0?1:0.0),i));}
+   var p1=pt(xb,zc[0]+d1/2,0),p2=pt(xb,zc[n-1]-d1/2,n-1),pm=[];for(i=0;i<n;i++)pm.push(pt(xb,zc[i],i));
+   svg+='<polyline points="'+[p1].concat(pm).concat([p2]).map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'" fill="none" stroke="var(--bolt)" stroke-width="1.6"/>';}}
+ // apoyos
+ [0,L].forEach(function(x){var y=top+Hs+wy(x)*mag*sx;svg+='<polygon points="'+(pad+x*sx)+','+(top+Hs+2)+' '+(pad+x*sx-8)+','+(top+Hs+16)+' '+(pad+x*sx+8)+','+(top+Hs+16)+'" fill="#999"/>';});
+ // deslizamiento en los extremos
+ var slip=0; if(n>1){var zI=zc[0]-d1/2; slip=Math.abs(th(0)*((zI-zc[0])+lay[0].g*lay[0].a)-th(0)*((zI-zc[1])+lay[1].g*lay[1].a));}
+ // diagrama de tensiones al centro
+ var gx=W-200,gw=150,sc=60/Math.max(1e-9,E*kap*gs.cmax),cy=top+Hs/2;
+ svg+='<text x="'+(gx+gw/2)+'" y="18" text-anchor="middle" font-size="11.5" font-weight="600" fill="#333">σ en el centro de la luz</text>';
+ svg+='<line x1="'+(gx+gw/2)+'" y1="'+(top-4)+'" x2="'+(gx+gw/2)+'" y2="'+(top+Hs+4)+'" stroke="#999"/>';
+ for(i=0;i<n;i++){var zT=zc[i]+d1/2,zB=zc[i]-d1/2;
+   var sT=-E*kap*(lay[i].g*lay[i].a+(zT-zc[i])), sB=-E*kap*(lay[i].g*lay[i].a+(zB-zc[i]));
+   var yT=cy-zT*sx*2.2,yB=cy-zB*sx*2.2,xm=gx+gw/2;
+   svg+='<polygon points="'+xm+','+yT+' '+(xm+sT*sc)+','+yT+' '+(xm+sB*sc)+','+yB+' '+xm+','+yB+'" fill="rgba(225,6,0,.14)" stroke="var(--red)" stroke-width="1.2"/>';
+   svg+='<line x1="'+(gx+10)+'" y1="'+yB+'" x2="'+(gx+gw-10)+'" y2="'+yB+'" stroke="#ccc" stroke-dasharray="2 2"/>';}
+ var smax=E*kap*gs.cmax;
+ svg+='<text x="'+(gx+gw/2)+'" y="'+(top+Hs+28)+'" text-anchor="middle" font-size="10.5" fill="#333">σ<tspan font-size="8">máx</tspan> = '+f2(smax)+' N/mm²</text>';
+ svg+='<text x="'+(gx+4)+'" y="'+(top+Hs+44)+'" font-size="9.5" fill="#777">compresión ←   → tracción</text>';
+ svg+='<text x="'+pad+'" y="'+(top+Hs+98)+'" font-size="10.5" fill="#333">Deslizamiento en el extremo, junta superior: '+f2(slip)+' mm · flecha: '+f2(w(EI))+' mm</text>';
+ svg+='</svg>';
+ $('demoSvg').innerHTML=svg;
+ // comparación
+ var Fr=P.Fbref;
+ function MR(gx_){return Fr*gx_.EI/(E*gx_.cmax);}
+ var items=[['Rigidez EI',EI/g0.EI,g1.EI/g0.EI,'× la de los tirantes sueltos'],['Momento resistente',MR(gs)/MR(g0),MR(g1)/MR(g0),'× la suma de los tirantes'],['σ máx con la carga del ejercicio',smax,null,'N/mm² (F*b = '+f2(Fr)+')'],['Flecha instantánea',w(EI),null,'mm (sueltos: '+f1(w(g0.EI))+' · rígida: '+f1(w(g1.EI))+')']];
+ $('demoCmp').innerHTML=items.map(function(it,ix){var v=it[1],bar=it[2]?'<div class="bar"><i style="width:'+Math.max(2,Math.min(100,100*(v-1)/(it[2]-1||1)))+'%"></i></div>':'';
+   var col=(ix===2)?(v<=Fr?'var(--ok)':'var(--fail)'):'inherit';
+   return '<div><div class="l">'+it[0]+'</div><div class="v" style="color:'+col+'">'+(ix<2?f2(v)+'×':f2(v))+'</div><div class="r">'+it[3]+(it[2]?' · máx '+f2(it[2])+'×':'')+'</div>'+bar+'</div>';}).join('');
+ var Sfree=n*b*d1*d1/6, Ifree=n*b*d1*d1*d1/12, Sr=b*d*d/6, Ir=b*d*d*d/12;
+ var txt='';
+ if(ST.demo==='free') txt='<b>Tirantes sueltos, sin fricción.</b> Nada impide que las caras en contacto se deslicen. Cada tirante se curva alrededor de <b>su propio eje neutro</b>: tiene compresión arriba y tracción abajo. En los extremos se ve el escalón entre tirantes. La viga resiste la <b>suma</b> de los momentos de cada pieza:';
+ else if(ST.demo==='rig') txt='<b>Unión rígida.</b> Las juntas no se deslizan. La sección trabaja como una pieza única de altura d = '+n+'·d₁, con un solo eje neutro y un solo triángulo de tensiones. Para lograrlo, alguien tiene que tomar el flujo de corte V·Q/I en cada junta: ese es el trabajo de los bulones.';
+ else txt='<b>Bulones a la separación s.</b> Los bulones toman el deslizamiento pero ceden un poco (módulo γ = 246·D<sup>1,5</sup> por plano, art. 8.2.5). El resultado queda entre los dos extremos: γ = '+f3(gs.g)+'. Cuanto más juntos y más rígidos los bulones, más se acerca a la sección única. Mové el deslizador para verlo.';
+ txt+='<table><tr><th></th><th>Módulo resistente S</th><th>Inercia I</th><th>Relación</th></tr>'+
+  '<tr><td>'+n+' tirantes sueltos</td><td class="hi">'+n+' × b·d₁²/6 = '+f0(Sfree)+' mm³</td><td class="hi">'+n+' × b·d₁³/12 = '+fmt(Ifree/1e6,1)+'·10⁶ mm⁴</td><td>1</td></tr>'+
+  '<tr><td>Sección única</td><td class="hi">b·('+n+'d₁)²/6 = '+f0(Sr)+' mm³</td><td class="hi">b·('+n+'d₁)³/12 = '+fmt(Ir/1e6,1)+'·10⁶ mm⁴</td><td>S × '+n+' · I × '+(n*n)+'</td></tr></table>';
+ txt+=NOTA('<b>La clave:</b> la resistencia crece con '+n+' (n) y la rigidez con '+(n*n)+' (n²). Sin tomar el corte entre tirantes, la inercia de la viga armada es sólo la suma de las inercias. Recién cuando los bulones absorben la fuerza de deslizamiento, cuenta la inercia de la sección completa.','blue');
+ $('demoTxt').innerHTML=txt;
+}
+
+// ================================================================
+// INICIO
+// ================================================================
+function resetAll(){
+ ['q','Llib','ap','ld','nz'].forEach(function(k){$(k).value=DEF[k];});
+ ['lim','esp','CD','temp','Edef','nf','met','smin'].forEach(function(k){$(k).value=DEF[k];});
+ $('cen').checked=DEF.cen; setEspecie(DEF.esp);
+ ST.n=DEF.n;ST.bIn=DEF.bIn;ST.d1In=DEF.d1In;ST.D=DEF.D;ST.demo='bolt';ST.sl=null;
+ renderChips(); recalc();
+}
+document.addEventListener('DOMContentLoaded',function(){
+ ['q','Llib','ap','ld','nz'].forEach(function(k){$(k).addEventListener('input',recalc);});
+ ['lim','CD','temp','Edef','nf','met','smin','cen'].forEach(function(k){$(k).addEventListener('change',recalc);});
+ $('esp').addEventListener('change',function(){if(this.value!=='cus')setEspecie(this.value);recalc();});
+ MAT_KEYS.forEach(function(m){$(m).addEventListener('input',function(){$('esp').value='cus';recalc();});});
+ document.querySelectorAll('#demoSeg button').forEach(function(b){b.onclick=function(){ST.demo=b.dataset.m;if(ST.demo==='bolt')ST.sl=LAST.sEx;syncSlider();drawDemo();};});
+ $('sl').addEventListener('input',function(){var s=slToS(parseFloat(this.value));if(s===Infinity){ST.demo='free';}else if(s===0){ST.demo='rig';}else{ST.demo='custom';ST.sl=s;}
+   document.querySelectorAll('#demoSeg button').forEach(function(b){b.classList.toggle('on',b.dataset.m===ST.demo);});drawDemo();});
+ resetAll();
+});
+</script>
+</body>
+</html>
