@@ -6,7 +6,7 @@
 <title>Columna de tablas adosadas abulonadas — CIRSOC 601·2016 | Sibratech</title>
 <meta name="description" content="Ejercicio interactivo: columna compuesta por tablas adosadas unidas con bulones. Pandeo en las dos direcciones, riostras, longitud efectiva, corte efectivo y fuerza en los bulones según CIRSOC 601-2016, art. 3.3.2.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=Libre+Franklin:wght@400;600&display=swap" rel="stylesheet">
 <style>
 
 :root{
@@ -159,6 +159,7 @@ svg text{font-family:var(--font-mono)}
 .dgrid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:start}
 @media(max-width:900px){.cmp{grid-template-columns:repeat(2,1fr)}.dgrid,.dgrid3{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="../../assets/css/sibratech-ejercicios.css">
 </head>
 <body>
 
@@ -169,6 +170,10 @@ svg text{font-family:var(--font-mono)}
   </div>
 </div>
 
+<header class="sbx-top">
+  <a href="../../cursos-charlas/metalica-madera/" title="Sibratech Group — volver al curso"><img src="../../assets/logos/sibratech-group.png" alt="Sibratech Group"></a>
+  <nav><a href="../../cursos-charlas/metalica-madera/">← Curso Metálica &amp; Madera</a><a href="../">Aplicaciones</a><a href="../../">Inicio</a></nav>
+</header>
 <div class="app">
 <aside class="sidebar">
   <a class="sb-logo" href="../../cursos-charlas/metalica-madera/" title="Sibratech Group — volver al curso">
@@ -270,7 +275,7 @@ svg text{font-family:var(--font-mono)}
 
     <div class="card" id="demo">
       <div class="card-head"><h3>0. Cómo se deforman las tablas: sueltas, abulonadas o pieza única</h3>
-        <span class="refs"><button class="nb" onclick="openModal('A332')">Art. 3.3.2</button><button class="nb" onclick="openModal('A825')">Art. 8.2.5</button><button class="nb cx" onclick="openModal('GAM')">Método γ</button></span></div>
+        <span class="refs"><button class="nb" onclick="openModal('A332')">Art. 3.3.2</button><button class="nb" onclick="openModal('A825')">Art. 8.2.5</button><button class="nb cx" onclick="openModal('GAM')">Método gamma</button></span></div>
       <div class="card-body">
         <div class="seg" id="demoSeg">
           <button data-m="free">Tablas sueltas, sin fricción</button>
@@ -293,8 +298,13 @@ svg text{font-family:var(--font-mono)}
     <div class="card"><div class="card-head"><h3>7. Resistencia lateral del bulón</h3><span class="refs"><button class="nb" onclick="openModal('T8211')">Tabla 8.2.1.1-1</button><button class="nb" onclick="openModal('T8212')">Tabla 8.2.1.1-2</button><button class="nb" onclick="openModal('S41')">Supl. 4</button></span></div><div class="card-body" id="c7"></div></div>
     <div class="card"><div class="card-head"><h3>8. Verificación de la unión y soluciones</h3></div><div class="card-body" id="c8"></div></div>
     <div class="summ" id="summ"></div>
-    <div class="nota" style="margin-top:14px">Material didáctico de la cátedra. Los botones azules abren un resumen del artículo o tabla del <b>Reglamento CIRSOC 601-2016</b> o de sus <b>Suplementos (edición 2020)</b> con el enlace a la página del PDF oficial de INTI. Los violetas son criterios complementarios que el reglamento no trata. Los dibujos son esquemas propios.</div>
+    <div class="nota" style="margin-top:14px">Material didáctico de la cátedra. Los botones con un cuadrado rojo abren un resumen del artículo o tabla del <b>Reglamento CIRSOC 601-2016</b> o de sus <b>Suplementos (edición 2020)</b> con el enlace a la página del PDF oficial de INTI. Los de cuadrado gris son criterios complementarios que el reglamento no trata. Los dibujos son esquemas propios.</div>
   </div>
+<footer class="sbx-pie">
+  <img src="../../assets/logos/sibratech-group-neg.png" alt="Sibratech Group">
+  <div class="dat"><span>Construcciones metálicas y de madera</span>Material didáctico de la cátedra · ejercicios interactivos según CIRSOC</div>
+  <div class="dat"><span>Sibratech Group</span><a href="https://sibratech.com.ar">sibratech.com.ar</a></div>
+</footer>
 </main>
 </div>
 

@@ -6,7 +6,7 @@
 <title>Viga de tirantes abulonados — CIRSOC 601·2016 | Sibratech</title>
 <meta name="description" content="Ejercicio interactivo: viga armada con tirantes de madera unidos con bulones. Flexión, corte, apoyo, deformación, resistencia lateral de bulones y distribución por fuerza de deslizamiento según CIRSOC 601-2016 y Suplementos 2020.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=Libre+Franklin:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --red:#E10600; --red-bg:#fff0f0; --red-dk:#b80400;
@@ -148,6 +148,7 @@ svg text{font-family:var(--font-mono)}
 @media(max-width:900px){.app{flex-direction:column}.sidebar{width:100%;min-width:0;height:auto;position:static}.kpi-row,.cmp{grid-template-columns:repeat(2,1fr)}.summ-grid{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
 @media print{.sidebar,.btn-calc{display:none}body{background:#fff}.card,.summ{break-inside:avoid}}
 </style>
+<link rel="stylesheet" href="../../assets/css/sibratech-ejercicios.css">
 </head>
 <body>
 
@@ -158,6 +159,10 @@ svg text{font-family:var(--font-mono)}
   </div>
 </div>
 
+<header class="sbx-top">
+  <a href="../../cursos-charlas/metalica-madera/" title="Sibratech Group — volver al curso"><img src="../../assets/logos/sibratech-group.png" alt="Sibratech Group"></a>
+  <nav><a href="../../cursos-charlas/metalica-madera/">← Curso Metálica &amp; Madera</a><a href="../">Aplicaciones</a><a href="../../">Inicio</a></nav>
+</header>
 <div class="app">
 <!-- ═════════════ SIDEBAR ═════════════ -->
 <aside class="sidebar">
@@ -269,7 +274,7 @@ svg text{font-family:var(--font-mono)}
 
     <div class="card" id="demo">
       <div class="card-head"><h3>0. ¿Por qué abulonar? Tirantes sueltos contra sección única</h3>
-        <span class="refs"><button class="nb" onclick="openModal('COL')">Collignon</button><button class="nb" onclick="openModal('A825')">Art. 8.2.5</button><button class="nb cx" onclick="openModal('GAM')">Método γ</button></span></div>
+        <span class="refs"><button class="nb" onclick="openModal('COL')">Collignon</button><button class="nb" onclick="openModal('A825')">Art. 8.2.5</button><button class="nb cx" onclick="openModal('GAM')">Método gamma</button></span></div>
       <div class="card-body">
         <div class="seg" id="demoSeg">
           <button data-m="free">Sueltos, sin fricción</button>
@@ -294,8 +299,13 @@ svg text{font-family:var(--font-mono)}
     <div class="card"><div class="card-head"><h3>9. Tracción en la sección neta (verificación complementaria)</h3><span class="refs"><button class="nb cx" onclick="openModal('DIN')">Criterio DIN</button><button class="nb" onclick="openModal('A82')">Art. 8.2</button></span></div><div class="card-body" id="c9"></div></div>
 
     <div class="summ" id="summ"></div>
-    <div class="nota" style="margin-top:14px">Material didáctico de la cátedra. Los botones azules abren un resumen del artículo o tabla del <b>Reglamento CIRSOC 601-2016</b> o de sus <b>Suplementos (edición 2020)</b> con el enlace a la página del PDF oficial de INTI. Los violetas son criterios complementarios que el reglamento no trata.</div>
+    <div class="nota" style="margin-top:14px">Material didáctico de la cátedra. Los botones con un cuadrado rojo abren un resumen del artículo o tabla del <b>Reglamento CIRSOC 601-2016</b> o de sus <b>Suplementos (edición 2020)</b> con el enlace a la página del PDF oficial de INTI. Los de cuadrado gris son criterios complementarios que el reglamento no trata.</div>
   </div>
+<footer class="sbx-pie">
+  <img src="../../assets/logos/sibratech-group-neg.png" alt="Sibratech Group">
+  <div class="dat"><span>Construcciones metálicas y de madera</span>Material didáctico de la cátedra · ejercicios interactivos según CIRSOC</div>
+  <div class="dat"><span>Sibratech Group</span><a href="https://sibratech.com.ar">sibratech.com.ar</a></div>
+</footer>
 </main>
 </div>
 

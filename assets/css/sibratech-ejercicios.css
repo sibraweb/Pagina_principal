@@ -1,0 +1,157 @@
+/* ══════════════════════════════════════════════════════════════════
+   SIBRATECH GROUP · Tema común de los ejercicios interactivos
+   Misma identidad que el Ejemplo N° 6 (viga con platabandas):
+   barra superior blanca con logo, panel lateral gris claro, rojo #E10600,
+   negro #0B0B0B, grises #5A6060 / #9AA0A0 / #F5F5F5, tipografía Jost.
+   Se carga DESPUÉS del <style> propio de cada página y lo sobrescribe.
+   ══════════════════════════════════════════════════════════════════ */
+:root{
+  --red:#E10600; --red-dk:#b80500; --red-bg:#fdecea;
+  --ink:#0B0B0B; --g1:#5A6060; --g2:#9AA0A0; --g3:#F5F5F5; --line:#E3E5E5;
+  --text:#0B0B0B; --text2:#5A6060; --grey:#F5F5F5; --border:#E3E5E5;
+  --ok:#0B0B0B; --ok-bg:#F5F5F5; --fail:#E10600; --fail-bg:#fdecea;
+  --blue:#0B0B0B; --blue-bg:#F5F5F5;
+  --font-head:"Century Gothic","Jost",system-ui,sans-serif;
+  --font-body:"Century Gothic","Jost",system-ui,sans-serif;
+  --font-mono:"Century Gothic","Jost",system-ui,sans-serif;
+  --sidebar-w:290px;
+}
+html{scroll-padding-top:84px}
+body{background:#fff;color:var(--g1);font-family:var(--font-body);font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums}
+h1,h2,h3,h4,h5{font-family:var(--font-head);color:var(--ink)}
+input,select,button{font-family:var(--font-body)}
+
+/* ── barra superior ── */
+.sbx-top{position:sticky;top:0;z-index:20;height:68px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:28px;padding:0 32px}
+.sbx-top img{height:34px;width:auto;display:block}
+.sbx-top nav{display:flex;gap:18px;margin-left:auto;overflow-x:auto}
+.sbx-top nav a{font-size:11.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--ink);text-decoration:none;white-space:nowrap;padding:6px 0;border-bottom:2px solid transparent}
+.sbx-top nav a:hover{border-bottom-color:var(--red)}
+.app{min-height:calc(100vh - 68px)}
+
+/* ── panel lateral ── */
+.sidebar{background:var(--g3);color:var(--ink);border-right:1px solid var(--line);top:68px;height:calc(100vh - 68px);scrollbar-color:var(--g2) var(--g3)}
+.sb-logo{display:none!important}
+.sb-section{border-bottom:1px solid var(--line);padding:16px 20px 12px}
+.sb-section-title{font-size:12px;font-weight:600;letter-spacing:2px;color:var(--red)}
+.sb-row label,.sb-two label,.sb-three label,.chip-lbl,.pb-label,.planch-block .pb-label{color:var(--ink);font-weight:500}
+.sb-row label{font-size:12.5px}
+.sb-two label,.sb-three label,.chip-lbl{font-size:11.5px}
+.sb-row input,.sb-row select,.sb-two input,.sb-two select,.sb-three input,.sb-three select,.sidebar select,.sidebar input[type=number]{background:#fff;border:1px solid var(--g2);color:var(--ink);border-radius:3px}
+.sidebar select option{background:#fff;color:var(--ink)}
+.sb-row input:focus,.sb-row select:focus,.sb-two input:focus,.sb-two select:focus,.sb-three input:focus{border-color:var(--red)}
+.pchip,.bchip{background:#fff;border:1px solid var(--ink);color:var(--ink);border-radius:3px}
+.pchip .pp,.bchip .bs{color:var(--g1)}
+.bchip .bd{color:var(--ink)}
+.pchip:hover,.bchip:hover{border-color:var(--red);color:var(--ink)}
+.pchip.sel,.bchip.sel{background:var(--red);border-color:var(--red);color:#fff}
+.pchip.sel .pp,.bchip.sel .bs,.bchip.sel .bd{color:#fff}
+.info-box,.bul-info-box,.planch-info,.sb-note,.sugg-hint{background:#fff;border:1px solid var(--line);color:var(--g1);border-radius:3px;font-family:var(--font-body)}
+.info-box strong,.bul-info-box strong,.planch-info strong{color:var(--ink)}
+.pb-ag{background:var(--ink);color:#fff;border-radius:2px}
+.bul-tabs{border-color:var(--ink)}
+.bul-tab{background:#fff;color:var(--ink);border-color:var(--ink)}
+.bul-tab.active{background:var(--red);color:#fff;border-color:var(--red)}
+.pb-toggle{color:var(--ink)}
+.btn-calc{background:var(--red);border-radius:3px;font-size:11.5px;font-weight:600;letter-spacing:2px;text-transform:uppercase}
+.btn-calc:hover{background:var(--red-dk)}
+.btn-sec{background:transparent;color:var(--ink);border:1px solid var(--ink);border-radius:3px;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase}
+.btn-sec:hover{background:var(--ink);color:#fff}
+
+/* ── portada del ejercicio ── */
+.main>.topbar{position:relative;display:block;background:#fff;border-bottom:0;padding:44px 48px 30px}
+.main>.topbar>div:first-child{display:flex;flex-direction:column}
+.main>.topbar h1{font-size:40px;line-height:1.15;letter-spacing:-1px;font-weight:700;color:var(--ink);max-width:22ch;margin:0 0 12px}
+.main>.topbar h1 span{color:var(--red)}
+.main>.topbar .sub{order:-1;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin:0 0 10px}
+.main>.topbar::after{content:"";display:block;width:min(520px,100%);height:14px;margin-top:6px;
+  background:linear-gradient(var(--red),var(--red)) 0 0/100% 4px no-repeat,linear-gradient(var(--ink),var(--ink)) 0 8px/62% 2px no-repeat,linear-gradient(var(--g2),var(--g2)) 0 13px/38% 1px no-repeat}
+.main>.topbar .badge{position:static;display:inline-block;margin:2px 0 12px;background:transparent;border:1px solid var(--ink);border-radius:3px;color:var(--ink);font-size:11px;font-weight:600;letter-spacing:1.5px}
+.main>.topbar .badge::before{content:"";display:inline-block;width:7px;height:7px;background:var(--red);margin-right:7px;vertical-align:1px}
+.main>.topbar a.back{display:none}
+
+/* ── indicadores ── */
+.kpi-row{gap:12px}
+.kpi,.kpi.ok,.kpi.no,.kpi.nb2,.kpi.cr,.kpi.cok,.kpi.cb,.kpi.cw{background:#fff;border:1px solid var(--line);border-radius:6px;position:relative;overflow:hidden;box-shadow:0 1px 3px rgba(11,11,11,.06)}
+.kpi::before{content:"";position:absolute;left:0;top:0;width:44px;height:4px;background:var(--g2)}
+.kpi.ok::before,.kpi.cok::before{background:var(--ink)}
+.kpi.no::before,.kpi.cr::before{background:var(--red)}
+.kpi.no .kpi-val,.kpi.cr .kpi-val{color:var(--red)}
+.kpi-val{color:var(--ink);font-weight:700}
+.kpi-lbl{color:var(--g1);font-size:11px}
+
+/* ── tarjetas ── */
+.tab-pane{padding:24px 48px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 3px rgba(11,11,11,.06)}
+.card-head{background:#fff;border-bottom:1px solid var(--line);padding:16px 20px 12px}
+.card-head h3{font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.2px}
+.card-body{padding:16px 20px}
+.h4,h4.h4{color:var(--red)!important;letter-spacing:2px!important}
+
+/* ── fórmulas, verificaciones y notas ── */
+.fm{background:var(--g3);border-left:3px solid var(--ink);border-radius:0 6px 6px 0;font-family:var(--font-body);font-size:13px;color:var(--ink)}
+.fm-lbl{color:var(--red);font-weight:600;letter-spacing:1.5px;font-size:10.5px}
+.fm-res{color:var(--ink);font-weight:700;font-size:13.5px}
+.vr{border-radius:3px}
+.vr.ok{background:var(--g3)}
+.vr.fail{background:var(--red-bg)}
+.vb{border-radius:2px;letter-spacing:1.5px}
+.vb.ok{background:var(--ink);color:#fff}
+.vb.fail{background:var(--red);color:#fff}
+.vr-txt,.vr-val{font-family:var(--font-body);color:var(--ink)}
+.nota,.nota.blue,.nota.warn{background:#fff;border:0;border-left:3px solid var(--red);border-radius:0 6px 6px 0;color:var(--g1);font-size:13px}
+.nota.blue{border-left-color:var(--ink)}
+.nota b{color:var(--ink)}
+table{font-family:"Franklin Gothic Book","Libre Franklin","Jost",sans-serif;color:var(--ink)}
+th{background:var(--g3);color:var(--ink);border-bottom:2px solid var(--ink);font-family:var(--font-head);letter-spacing:.5px}
+td.hi{font-family:var(--font-body);color:var(--ink)}
+td.okc,td.ok2{color:var(--ink)}
+td.noc,td.fail2{color:var(--red)}
+tr.gov td{background:var(--red-bg)}
+
+/* ── botones de reglamento (fichas) ── */
+.nb,.nb.cx{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--ink);color:var(--ink);border-radius:3px;font-family:var(--font-head);font-size:10.5px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.nb::before{content:"";width:7px;height:7px;background:var(--red);flex:none}
+.nb.cx::before{background:var(--g2)}
+.nb:hover,.nb.cx:hover{background:transparent;color:var(--ink);border-color:var(--red)}
+
+/* ── pestañas ── */
+.tabs,.tab-nav{background:#fff;border-bottom:1px solid var(--line);top:68px}
+.tabs button,.tab-btn{font-family:var(--font-head);font-size:11.5px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink)}
+.tabs button.on,.tab-btn.active{color:var(--red);border-bottom-color:var(--red)}
+.seg{border-color:var(--ink);border-radius:3px}
+.seg button{background:#fff;color:var(--ink);border-color:var(--ink);font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:600}
+.seg button.on{background:var(--red);color:#fff}
+
+/* ── resumen ── */
+.summ{border:1px solid var(--line);border-top:4px solid var(--red);border-radius:6px}
+.summ h3{background:#fff;color:var(--ink);font-size:13px;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid var(--line)}
+.summ table th{background:var(--ink);color:#fff}
+.si-lbl{color:var(--red)}
+.si-val{font-family:var(--font-body);color:var(--ink)}
+
+/* ── ficha del reglamento (modal) ── */
+.modal-overlay{background:rgba(245,245,245,.75)}
+.modal-box{border-radius:0;box-shadow:-12px 0 30px rgba(11,11,11,.25)}
+.modal-hdr{border-bottom:4px solid var(--red)}
+.modal-hdr .mbadge{background:transparent;color:var(--g2);font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:0}
+.modal-hdr .mtitle{font-size:19px;color:var(--ink)}
+.modal-hdr button{border:1px solid var(--ink);color:var(--ink);border-radius:3px;font-size:11px;padding:5px 10px;letter-spacing:2px}
+.modal-form{border-left-color:var(--ink);background:var(--g3);color:var(--ink)}
+.modal-note{background:#fff;border:0;border-left:3px solid var(--red);color:var(--g1)}
+.modal-src a,.modal-content a{color:var(--red)}
+
+/* ── pie ── */
+.sbx-pie{background:#0B0B0B;color:#F5F5F5;padding:30px 48px;display:flex;flex-wrap:wrap;gap:20px 48px;align-items:center;margin-top:24px}
+.sbx-pie img{height:38px}
+.sbx-pie .dat{font-size:13px;line-height:1.7;color:#F5F5F5}
+.sbx-pie .dat span{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#9AA0A0}
+.sbx-pie a{color:#F5F5F5}
+
+@media(max-width:900px){
+  .sbx-top{padding:0 16px}.sbx-top nav a:not(:first-child){display:none}
+  .sidebar{top:0;height:auto}
+  .main>.topbar{padding:28px 20px 20px}.main>.topbar h1{font-size:28px}.main>.topbar .badge{position:static;display:inline-block;margin-top:10px}
+  .tab-pane{padding:16px 16px 30px}.sbx-pie{padding:24px 20px}
+}
+@media print{.sbx-top,.sbx-pie{display:none}}
